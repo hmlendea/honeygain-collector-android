@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-using HoneyGainGatherer.Core.Storage;
+using HoneyGain.ImageRuntime.Storage;
 
 namespace HoneyGainGatherer.Platform
 {
@@ -24,7 +24,7 @@ namespace HoneyGainGatherer.Platform
             ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumLines);
 
-            GathererPaths paths = new(baseDirectory);
+            ImageRuntimePaths paths = new(baseDirectory);
             string path = Path.Combine(paths.LogsDirectory, LogFileName);
 
             if (!File.Exists(path))
@@ -70,7 +70,7 @@ namespace HoneyGainGatherer.Platform
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
 
-            GathererPaths paths = new(baseDirectory);
+            ImageRuntimePaths paths = new(baseDirectory);
 
             if (!Directory.Exists(paths.LogsDirectory))
             {

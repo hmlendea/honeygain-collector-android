@@ -1,25 +1,25 @@
 # Change guide
 
-## Core behaviour
+## Runtime behaviour
 
-Change `HoneyGainGatherer.Core` first. Preserve interface contracts, add focused unit coverage, and add integration coverage when file, HTTP, process, or archive behaviour changes.
+Runtime behaviour belongs to the `HoneyGain.ImageRuntime` package. Report or contribute registry, extraction, runtime, settings, and orchestration changes upstream instead of reimplementing them here. This repository changes only how the package is composed and how the Android host behaves.
 
 ## Android behaviour
 
-Use `AndroidGathererRuntime` as the composition root. Keep Android types out of core classes. Changes to the service, boot receiver, permissions, layouts, or native libraries require device validation.
+Use `AndroidGathererRuntime` as the composition root. Changes to the service, boot receiver, permissions, layouts, or native libraries require device validation.
 
 ## Registry or image format
 
-Update registry models, address construction, extraction, runtime planning, and tests together. Preserve platform selection, digest identity, and archive bounds.
+Do not reimplement registry models, address construction, extraction, or runtime planning. Update the `HoneyGain.ImageRuntime` package reference when the protocol or the image format changes.
 
 ## Settings
 
-When adding or renaming persisted keys, update `GathererSettings`, `JsonSettingsStore` copying/merging, settings UI, resource strings, tests, README configuration, and this documentation. Treat the JSON shape as user data.
+When adding or renaming persisted keys, update `ImageRuntimeSettings`, the settings UI, resource strings, README configuration, and this documentation. Treat the JSON shape as user data and raise the change upstream when it belongs to the package.
 
 ## Logging
 
-Add new operations or fields through the core logging types, avoid sensitive values, and verify both file output and main-screen summaries.
+Add new operations or fields through the `HoneyGain.ImageRuntime` logging types, avoid sensitive values, and verify both file output and main-screen summaries.
 
 ## Documentation
 
-Update the affected flow, component, invariant, and root-document links. Run the full test suite and inspect the generated APK when Android behaviour changes.
+Update the affected flow, component, invariant, and root-document links. Build the solution and inspect the generated APK when Android behaviour changes.

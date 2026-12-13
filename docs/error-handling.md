@@ -2,7 +2,7 @@
 
 ## Configuration
 
-Malformed or unreadable settings JSON is ignored and defaults are returned. Invalid values are rejected by `GathererSettings.Validate`. The Android service does not start when the required device, orchestrator URL, or API key is absent.
+Malformed or unreadable settings JSON is ignored and defaults are returned. Invalid values are rejected by `ImageRuntimeSettings.Validate`. The Android service does not start when the required device, orchestrator URL, or API key is absent.
 
 ## Network
 

@@ -2,7 +2,7 @@
 
 ## Settings
 
-`GathererSettings` separates persisted configuration from runtime account credentials. `JsonSettingsStore` uses camelCase JSON and case-insensitive reads. `isGatheringEnabled` is the owner's gathering intent: the main-screen toggle is its only writer, and the service reads it to decide whether to keep retrying.
+`ImageRuntimeSettings` from `HoneyGain.ImageRuntime` separates persisted configuration from runtime account credentials. `JsonSettingsStore` uses camelCase JSON and case-insensitive reads. `isGatheringEnabled` is the owner's gathering intent: the main-screen toggle is its only writer, and the service reads it to decide whether to keep retrying.
 
 ## Image state
 
@@ -17,3 +17,5 @@ The effective image selection prefers the pointer target, then the newest comple
 ## Runtime contract
 
 `RuntimeLaunchPlan` carries the extracted runtime root, ordered executable arguments, and environment variables. `RuntimePlanBuilder` applies the account values to both the command line and `EMAIL`, `PASSWORD`, and `DEVICE_NAME`.
+
+The launch plan, the runtime contracts, and the settings types are supplied by the `HoneyGain.ImageRuntime` package.

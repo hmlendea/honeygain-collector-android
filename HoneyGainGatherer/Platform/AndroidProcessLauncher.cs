@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-using HoneyGainGatherer.Core.Processes;
+using HoneyGain.ImageRuntime.Processes;
 
 namespace HoneyGainGatherer.Platform
 {

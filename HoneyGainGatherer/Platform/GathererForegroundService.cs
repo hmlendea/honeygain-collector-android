@@ -8,7 +8,7 @@ using Android.Content;
 using Android.OS;
 using Java.IO;
 
-using HoneyGainGatherer.Core.Configuration;
+using HoneyGain.ImageRuntime.Configuration;
 
 namespace HoneyGainGatherer.Platform
 {
@@ -72,7 +72,7 @@ namespace HoneyGainGatherer.Platform
 
             string baseDirectory = GetBaseDirectory();
             ISettingsStore store = GathererPlatform.CreateSettingsStore(baseDirectory);
-            GathererSettings settings = store.Load();
+            ImageRuntimeSettings settings = store.Load();
 
             // Gathering runs only while the owner keeps it enabled; a failure never clears the
             // intent, so the retry loop below continues until the owner turns it off.
@@ -95,7 +95,7 @@ namespace HoneyGainGatherer.Platform
 
             while (!cancellationToken.IsCancellationRequested)
             {
-                GathererSettings settings = store.Load();
+                ImageRuntimeSettings settings = store.Load();
 
                 if (!settings.IsGatheringEnabled)
                 {
@@ -137,7 +137,7 @@ namespace HoneyGainGatherer.Platform
         }
 
         private static async Task<bool> RetryDelayAsync(
-            GathererSettings settings,
+            ImageRuntimeSettings settings,
             CancellationToken cancellationToken)
         {
             try

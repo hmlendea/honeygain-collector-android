@@ -16,8 +16,8 @@ using Java.Lang;
 
 using AndroidX.Core.Content;
 
-using HoneyGainGatherer.Core.Configuration;
-using HoneyGainGatherer.Core.Logging;
+using HoneyGain.ImageRuntime.Configuration;
+using HoneyGain.ImageRuntime.Logging;
 using HoneyGainGatherer.Platform;
 
 namespace HoneyGainGatherer
@@ -132,7 +132,7 @@ namespace HoneyGainGatherer
 
         private void RefreshProgress()
         {
-            GathererProgress progress = GathererProgressState.Current;
+            ImageRuntimeProgress progress = GathererProgressState.Current;
 
             progressLabel?.Text = progress.Message;
 
@@ -263,7 +263,7 @@ namespace HoneyGainGatherer
 
         private bool StartGatherer()
         {
-            GathererSettings settings = new();
+            ImageRuntimeSettings settings = new();
 
             if (settingsStore is not null)
             {
@@ -297,7 +297,7 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            GathererSettings settings = settingsStore.Load();
+            ImageRuntimeSettings settings = settingsStore.Load();
 
             if (settings.IsGatheringEnabled == isRequested)
             {

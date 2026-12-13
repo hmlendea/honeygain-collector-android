@@ -1,6 +1,6 @@
 using System;
 
-using HoneyGainGatherer.Core.Logging;
+using HoneyGain.ImageRuntime.Logging;
 
 namespace HoneyGainGatherer.Platform
 {
@@ -11,12 +11,12 @@ namespace HoneyGainGatherer.Platform
     {
         private static readonly object SyncRoot = new();
 
-        private static GathererProgress current = new(string.Empty, null);
+        private static ImageRuntimeProgress current = new(string.Empty, null);
 
         /// <summary>
         /// Gets the most recent progress.
         /// </summary>
-        public static GathererProgress Current
+        public static ImageRuntimeProgress Current
         {
             get
             {
@@ -31,7 +31,7 @@ namespace HoneyGainGatherer.Platform
         /// Replaces the most recent progress.
         /// </summary>
         /// <param name="progress">The progress to record.</param>
-        public static void Set(GathererProgress progress)
+        public static void Set(ImageRuntimeProgress progress)
         {
             ArgumentNullException.ThrowIfNull(progress);
 
@@ -44,6 +44,6 @@ namespace HoneyGainGatherer.Platform
         /// <summary>
         /// Clears the recorded progress.
         /// </summary>
-        public static void Clear() => Set(new GathererProgress(string.Empty, null));
+        public static void Clear() => Set(new ImageRuntimeProgress(string.Empty, null));
     }
 }

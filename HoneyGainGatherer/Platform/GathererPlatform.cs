@@ -1,8 +1,8 @@
 using System;
 using System.Runtime.InteropServices;
 
-using HoneyGainGatherer.Core.Configuration;
-using HoneyGainGatherer.Core.Runtime;
+using HoneyGain.ImageRuntime.Configuration;
+using HoneyGain.ImageRuntime.Runtime;
 
 namespace HoneyGainGatherer.Platform
 {
@@ -20,7 +20,7 @@ namespace HoneyGainGatherer.Platform
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
 
-            return new JsonSettingsStore(baseDirectory, new GathererSettings());
+            return new JsonSettingsStore(baseDirectory, new ImageRuntimeSettings());
         }
 
         /// <summary>

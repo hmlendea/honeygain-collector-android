@@ -7,7 +7,7 @@ using Android.Views;
 using Android.Widget;
 using Java.IO;
 
-using HoneyGainGatherer.Core.Configuration;
+using HoneyGain.ImageRuntime.Configuration;
 using HoneyGainGatherer.Platform;
 
 namespace HoneyGainGatherer
@@ -95,7 +95,7 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            GathererSettings settings = store.Load();
+            ImageRuntimeSettings settings = store.Load();
 
             SetText(deviceNameInput, settings.DeviceName);
             SetText(orchestratorUrlInput, settings.OrchestratorUrl);
@@ -115,7 +115,7 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            GathererSettings settings = store.Load();
+            ImageRuntimeSettings settings = store.Load();
             string deviceName = GetTrimmedText(deviceNameInput);
             string orchestratorUrl = GetTrimmedText(orchestratorUrlInput);
             string orchestratorApiKey = GetText(orchestratorApiKeyInput);
