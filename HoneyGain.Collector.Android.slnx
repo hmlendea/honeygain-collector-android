@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj" />
+  <Project Path="HoneyGain.Collector.Android.ArchitectureTests/HoneyGain.Collector.Android.ArchitectureTests.csproj" />
+  <Project Path="HoneyGain.Collector.Android.IntegrationTests/HoneyGain.Collector.Android.IntegrationTests.csproj" />
 </Solution>

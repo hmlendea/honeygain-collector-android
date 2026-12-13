@@ -342,7 +342,7 @@ The application ships as a single APK that the owner installs, and it runs as a 
 
 ## ✅ Testing and Verification
 
-The `HoneyGain.ImageRuntime` package verifies the image runtime: the settings round trip, the registry addressing, the manifest parsing, the extraction bounds and traversal rejection, the platform mapping, the launch plan, and the account arguments. The Android host is verified manually on a physical device, because the packaging and the insets are platform behaviour. The repository itself contains no automated test project.
+The `HoneyGain.ImageRuntime` package verifies the image runtime: the settings round trip, the registry addressing, the manifest parsing, the extraction bounds and traversal rejection, the platform mapping, the launch plan, and the account arguments. The Android host's platform-independent boundaries are covered by the repository's unit and integration test projects; Android packaging, activities, services, and insets remain manual physical-device or emulator verification concerns.
 
 Execute the principal build verification with:
 

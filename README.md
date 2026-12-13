@@ -174,7 +174,11 @@ dotnet build HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj -f n
 
 ```bash
 dotnet test HoneyGain.Collector.Android.slnx
+dotnet test HoneyGain.Collector.Android.IntegrationTests/HoneyGain.Collector.Android.IntegrationTests.csproj
+dotnet test HoneyGain.Collector.Android.UnitTests/HoneyGain.Collector.Android.UnitTests.csproj
 ```
+
+The unit-test scope is documented in [docs/unit-testing.md](docs/unit-testing.md), and the integration-test scope is documented in [docs/integration-testing.md](docs/integration-testing.md).
 
 ### Run
 
@@ -195,6 +199,7 @@ dotnet build HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj -f n
 | Project | Type | Purpose |
 |---------|------|---------|
 | `HoneyGain.Collector.Android` | Android application (`net10.0-android`) | Android UI, foreground service, ImageRuntime integration, battery exemption, and native proot libraries. |
+| `HoneyGain.Collector.Android.UnitTests` | NUnit unit tests (`net10.0`) | Fast, deterministic tests for platform-independent collector contracts and state. |
 
 ## 🏗️ Architecture
 
@@ -217,6 +222,7 @@ The documentation describes the repository structure, implementation boundaries,
 | [Architecture](./docs/architecture.md) | Core, Android host, composition, and ownership boundaries. |
 | [Flows](./docs/flows/startup-and-execution.md) | Startup, image processing, persistence, and retry flows. |
 | [Testing](./docs/testing.md) | Test projects, commands, and device-validation boundaries. |
+| [Unit testing](./docs/unit-testing.md) | Deterministic unit-test scope and commands. |
 
 ## 🤝 Contributing
 
