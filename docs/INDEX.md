@@ -31,6 +31,7 @@ HoneyGain Collector for Android is a .NET for Android application that obtains t
 - [Error handling](./error-handling.md)
 - [Invariants](./invariants.md)
 - [Testing](./testing.md)
+- [Unit testing](./unit-testing.md)
 - [Change guide](./change-guide.md)
 - [Troubleshooting](./troubleshooting.md)
 - [Ambiguities and open questions](./ambiguities-and-open-questions.md)

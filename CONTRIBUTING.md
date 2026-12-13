@@ -84,7 +84,7 @@ Follow the project's coding standards:
 
 ### Testing
 
-The repository has no automated test project. Build the solution and verify Android behaviour on a device or emulator; image-runtime behaviour is covered by the `HoneyGain.ImageRuntime` package's own suites.
+The repository contains deterministic unit and integration test projects. Build the solution, run the tests, and verify Android behaviour on a device or emulator; image-runtime behaviour is also covered by the `HoneyGain.ImageRuntime` package's own suites.
 
 ```bash
 # Build the solution
