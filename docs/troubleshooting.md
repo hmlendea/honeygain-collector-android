@@ -8,4 +8,5 @@
 | The process repeatedly restarts | The child process exits or fails during the 20-second startup window. | Inspect the raw activity log and verify image/runtime compatibility. |
 | The gatherer stops in the background | Android battery optimisation restricts the service. | Request the exemption and confirm the system reports it as exempt. |
 | No recent log is shown | The log file is absent, empty, unreadable, or has been cleared. | Start a run and refresh the main screen. |
+| CI cannot determine the .NET version | The workflow path no longer matches a project, or the target framework is an Android moniker. | Point the workflow at `HoneyGainGatherer/HoneyGainGatherer.csproj`; the workflow strips the `-android` suffix before `setup-dotnet`. |
 | Release CI cannot build | The Android workload or target SDK is unavailable on the runner. | Use the project workflow and install the required .NET/Android prerequisites. |

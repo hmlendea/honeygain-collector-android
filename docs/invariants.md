@@ -1,6 +1,6 @@
 # Invariants
 
-- The core project does not reference Android APIs.
+- Runtime behaviour comes from `HoneyGain.ImageRuntime`; the repository must not reintroduce a bespoke registry, extraction, runtime, or settings implementation.
 - Only one continuous gatherer run is active per application process.
 - The active image is selected by the `current-image` pointer when it resolves.
 - A new image is extracted into its own digest-labelled directory before older images are removed.

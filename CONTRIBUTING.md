@@ -64,7 +64,7 @@ dotnet restore HoneyGainGatherer.slnx
 1. Fork the repository.
 2. Create a feature branch: `git checkout -b feature/your-feature-name`
 3. Make your changes.
-4. Run tests: `dotnet test HoneyGainGatherer.Core.UnitTests/HoneyGainGatherer.Core.UnitTests.csproj`
+4. Build the solution: `dotnet build HoneyGainGatherer.slnx`
 5. Commit with clear and descriptive messages.
 6. Push to your fork.
 7. Open a Pull Request.
@@ -80,16 +80,18 @@ dotnet restore HoneyGainGatherer.slnx
 ### Code Style
 
 Follow the project's coding standards:
-- Every type lives in a file named after it, every public member carries XML documentation, and the platform-independent logic stays in `HoneyGainGatherer.Core` while the Android-specific code stays in `HoneyGainGatherer`.
+- Every type lives in a file named after it, every public member carries XML documentation, and the Android-specific code stays in `HoneyGainGatherer` while image-runtime behaviour is delegated to the `HoneyGain.ImageRuntime` package.
 
 ### Testing
 
-```bash
-# Run all tests
-dotnet test HoneyGainGatherer.Core.UnitTests/HoneyGainGatherer.Core.UnitTests.csproj
+The repository has no automated test project. Build the solution and verify Android behaviour on a device or emulator; image-runtime behaviour is covered by the `HoneyGain.ImageRuntime` package's own suites.
 
-# Run specific test suite
-dotnet test HoneyGainGatherer.Core.UnitTests/HoneyGainGatherer.Core.UnitTests.csproj --filter FullyQualifiedName~Runtime
+```bash
+# Build the solution
+dotnet build HoneyGainGatherer.slnx
+
+# Install and run on a connected device or emulator
+dotnet build HoneyGainGatherer/HoneyGainGatherer.csproj -f net10.0-android -t:Install
 ```
 
 ### Documentation

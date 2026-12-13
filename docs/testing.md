@@ -1,17 +1,11 @@
 # Testing
 
-## Test projects
-
-- `HoneyGainGatherer.Core.UnitTests` tests settings, registry addressing and parsing, platform mapping, launch plans, extraction bounds, and local image inventory with isolated doubles.
-- `HoneyGainGatherer.Core.IntegrationTests` tests file persistence, registry HTTP exchanges, layer extraction, runtime execution, logging, retries, and the end-to-end core pipeline.
-- `HoneyGainGatherer.ArchitectureTests` checks project boundaries, naming, formatting, error handling, logging, serialisation, security conventions, and test-source rules with Roslyn and ArchUnit.NET.
+The runtime behaviour is verified by the `HoneyGain.ImageRuntime` package and its own test suite. This repository contains no automated test project, so the remaining verification is the build and a manual pass on a device.
 
 ## Commands
 
 ```bash
-dotnet test HoneyGainGatherer.Core.UnitTests/HoneyGainGatherer.Core.UnitTests.csproj
-dotnet test HoneyGainGatherer.Core.IntegrationTests/HoneyGainGatherer.Core.IntegrationTests.csproj
-dotnet test HoneyGainGatherer.ArchitectureTests/HoneyGainGatherer.ArchitectureTests.csproj
+dotnet build HoneyGainGatherer.slnx
 dotnet test HoneyGainGatherer.slnx
 ```
 

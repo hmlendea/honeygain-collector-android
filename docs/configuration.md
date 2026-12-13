@@ -1,6 +1,6 @@
 # Configuration
 
-`JsonSettingsStore` reads `gatherer-settings.json` from the private application files directory. Reads begin with compiled defaults, then merge valid persisted values. Writes use a temporary file followed by replacement.
+`JsonSettingsStore` from `HoneyGain.ImageRuntime` reads `gatherer-settings.json` from the private application files directory. Reads begin with compiled defaults, then merge valid persisted values. Writes use a temporary file followed by replacement.
 
 ## Persisted settings
 
@@ -25,4 +25,4 @@
 
 ## Validation
 
-`GathererSettings.Validate` requires a device name, orchestrator URL, API key, positive extraction limits, positive log-line and retry values, and valid registry/image values. The foreground service refuses to start when the required persisted credentials are absent.
+`ImageRuntimeSettings.Validate` requires a device name, orchestrator URL, API key, positive extraction limits, positive log-line and retry values, and valid registry/image values. The foreground service refuses to start when the required persisted credentials are absent.

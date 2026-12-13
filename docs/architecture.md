@@ -4,7 +4,7 @@ This document complements the root [architecture document](../ARCHITECTURE.md) w
 
 ## Boundary
 
-`HoneyGainGatherer.Core` depends on the base class library and declares interfaces for settings, registry access, extraction, process launching, runtime execution, and logging. `HoneyGainGatherer` supplies Android implementations and composes the graph in `HoneyGainGatherer.Platform.AndroidGathererRuntime`.
+All image-runtime behaviour lives in the `HoneyGain.ImageRuntime` package. The `HoneyGainGatherer` project supplies the Android adapters and composes the package at the composition root in `HoneyGainGatherer.Platform.AndroidGathererRuntime`. The repository contains no bespoke registry, extraction, runtime, or settings implementation.
 
 ```text
 Android activities and service
@@ -13,26 +13,26 @@ Android activities and service
 AndroidGathererRuntime
         |
         v
-BackgroundGatherer -> ImageGatherer -> RegistryClient
+BackgroundImageRunner -> ImageRunner -> RegistryClient
                          |              |
                          v              v
                    ImageExtractor   Docker Registry
                          |
                          v
-                   ProotRuntimeExecutor -> AndroidProcessLauncher
+                   ProotRuntimeExecutor -> SystemProcessLauncher
 ```
 
 ## Composition
 
-`AndroidGathererRuntime` creates the HTTP client, `OrchestratorClient`, `RegistryClient`, `ImageExtractor`, `ProotRuntimeExecutor`, `ImageGatherer`, and `BackgroundGatherer`. The service owns the runtime until cancellation or an unrecoverable exception, and re-creates it while the owner's gathering intent remains enabled.
+`AndroidGathererRuntime` creates the HTTP client, `OrchestratorClient`, `RegistryClient`, `ImageExtractor`, `ProotRuntimeExecutor`, `ImageRunner`, and `BackgroundImageRunner`, all from `HoneyGain.ImageRuntime`. The service owns the runtime until cancellation or an unrecoverable exception, and re-creates it while the owner's gathering intent remains enabled.
 
 ## Ownership
 
 - Activities own user interaction and never perform the continuous loop themselves.
 - The foreground service owns cancellation and the runtime lifetime.
-- The core owns image and process semantics, but not Android APIs.
+- `HoneyGain.ImageRuntime` owns image and process semantics; the repository does not fork them.
 - `GathererRunCoordinator` serialises starts within one application process.
 
 ## Extension points
 
-Implement `ISettingsStore`, `IRegistryClient`, `IImageExtractor`, `IRuntimeExecutor`, or `IProcessLauncher` at a composition boundary. Preserve the contracts in [invariants](./invariants.md) and add unit or integration coverage before changing the Android host.
+Implement the package ports (`IAccountSource`, `IRegistryClient`, `IImageExtractor`, `IRuntimeExecutor`, `IProcessLauncher`) and supply them at the composition root. Preserve the contracts in [invariants](./invariants.md). Package-internal behaviour is tested by the package's own suites, so verify Android integration on a device.

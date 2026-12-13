@@ -6,7 +6,7 @@
 
 ## Operations and fields
 
-Operations include account retrieval, image resolution, image download, image execution, image retention, and general gatherer activity. Structured fields include repository, tag, platform, digest, layer number/count, byte count, exit code, retry interval, removed image count, and device name.
+Operations include account retrieval, image resolution, image download, image execution, image retention, and general image-runtime activity (`ImageRuntimeOperation`). Structured fields (`ImageRuntimeLogInfoKey`) include device name, e-mail address, repository, tag, platform, digest, reference, layer number/count, byte count, exit code, retry interval, and removed image count.
 
 ## User-facing view
 
@@ -14,7 +14,7 @@ The main activity reads recent non-empty lines, displays a summary, and opens th
 
 ## Sensitive data
 
-The orchestrator API key and account password must not be logged. The account e-mail and device name are used in structured account-retrieval records by the current implementation; changes to logging must preserve the privacy policy and avoid adding passwords or tokens.
+The orchestrator API key and account password must not be logged. The e-mail address is marked sensitive in `ImageRuntimeLogInfoKey`, and the device name is recorded as a structured field; changes to logging must preserve the privacy policy and avoid adding passwords or tokens.
 
 ## Failure semantics
 

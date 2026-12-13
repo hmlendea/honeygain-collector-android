@@ -18,7 +18,7 @@ The application trusts Android private storage and its own packaged proot librar
 - The Android manifest disables cleartext traffic.
 - Child-process output is logged, but passwords and API keys must not be emitted.
 
-See `ImageExtractor`, `RegistryClient`, `RuntimePlanBuilder`, and `ProotRuntimeExecutor` before changing the corresponding boundary.
+See `ImageExtractor`, `RegistryClient`, `RuntimePlanBuilder`, and `ProotRuntimeExecutor` from `HoneyGain.ImageRuntime` before changing the corresponding boundary. This repository configures those components but does not reimplement them.
 
 ## Automated scanning
 
