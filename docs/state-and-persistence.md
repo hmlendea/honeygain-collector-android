@@ -4,7 +4,8 @@ The application stores state below the Android private files directory:
 
 ```text
 files/
-├── collector-settings.json
+├── image-runtime-settings.json
+├── orchestrator-settings.json
 ├── current-image
 ├── images/
 │   └── linux-<architecture>-<digest>/rootfs/

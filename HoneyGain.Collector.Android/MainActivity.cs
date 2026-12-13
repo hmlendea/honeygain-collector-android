@@ -20,6 +20,9 @@ using HoneyGain.ImageRuntime.Configuration;
 using HoneyGain.ImageRuntime.Logging;
 using HoneyGain.Collector.Android.Platform;
 
+using OrchestratorSettings = HoneyGain.Orchestrator.Client.Configuration.OrchestratorSettings;
+using OrchestratorSettingsStore = HoneyGain.Orchestrator.Client.Configuration.ISettingsStore;
+
 namespace HoneyGain.Collector.Android
 {
     /// <summary>
@@ -263,14 +266,17 @@ namespace HoneyGain.Collector.Android
 
         private bool StartCollector()
         {
-            ImageRuntimeSettings settings = new();
+            OrchestratorSettings orchestratorSettings = new();
 
-            if (settingsStore is not null)
+            OrchestratorSettingsStore orchestratorStore =
+                CollectorPlatform.CreateOrchestratorSettingsStore(GetBaseDirectory());
+
+            if (orchestratorStore is not null)
             {
-                settings = settingsStore.Load();
+                orchestratorSettings = orchestratorStore.Load();
             }
 
-            if (!settings.HasCredentials)
+            if (!CollectorPlatform.HasOrchestratorCredentials(orchestratorSettings))
             {
                 ShowMessage(GetString(Resource.String.credentials_missing));
                 OpenSettings();

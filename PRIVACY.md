@@ -56,7 +56,7 @@ The application processes the data described above for these verified functions:
 
 ## 🗄️ Storage, Retention, and Deletion
 
-The settings, including the e-mail address, the password, and the device name, are stored in `collector-settings.json` in the private `files` directory of the application. The downloaded images and their extracted files are stored in `images/` in the same directory, and the activity log is stored in `logs/collector.log`. These files persist until the owner changes them or clears the application data. The owner controls deletion, because clearing the application data or uninstalling the application removes every file.
+The settings, including the orchestrator endpoint, API key, device name, retry interval, automatic-start preference, and the owner's gathering intent, are stored in `orchestrator-settings.json` and `image-runtime-settings.json` in the private `files` directory of the application. The account e-mail address and password are supplied at run time by the orchestrator and are never persisted. The downloaded images and their extracted files are stored in `images/` in the same directory, and the activity log is stored in `logs/collector.log`. These files persist until the owner changes them or clears the application data. The owner controls deletion, because clearing the application data or uninstalling the application removes every file.
 
 ## 🔗 External Processing and Integrations
 

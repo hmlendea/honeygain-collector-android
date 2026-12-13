@@ -51,7 +51,7 @@ Images are stored per digest, so a run whose digest matches the extracted image 
 - **Architecture matching** — `arm64-v8a`, `armeabi-v7a`, and `x86_64` devices select the matching `linux/arm64`, `linux/arm`, or `linux/amd64` manifest.
 - **Bounded extraction** — the total extracted size, the entry count, and the compression ratio are capped, and every entry is verified to remain inside the runtime root.
 - **Symbolic link handling** — absolute targets are retained so they resolve inside the guest file system, while relative targets are validated against the runtime root.
-- **Settings page** — the device name, the e-mail address, and the password are edited in the application.
+- **Settings page** — the device name, the orchestrator URL, and the orchestrator API key are edited in the application.
 - **Mandatory device name** — the user enters the name under which the account registers the device; nothing is detected or invented.
 - **Donate button** — opens the funding page of the author, with the same appearance as the reference projects.
 - **Dark theme** — follows the device system theme with dedicated dark colours and system-bar contrast.
@@ -66,8 +66,8 @@ Images are stored per digest, so a run whose digest matches the extracted image 
 ## 🚀 Usage
 
 1. Open the application.
-2. Tap Settings, enter the device name, the e-mail address, and the password of the HoneyGain account, and save.
-3. Tap Gather now. The application resolves the latest image, extracts it, and starts it; each retry retrieves a fresh account from the orchestrator.
+2. Tap Settings, enter the device name, the orchestrator URL, and the orchestrator API key, and save.
+3. Tap Gather now. The application retrieves a fresh account from the orchestrator, resolves the latest image, extracts it, and starts it; each retry retrieves a fresh account.
 4. Leave the gathering toggle enabled to allow continuous recovery, or turn it off manually to stop retries.
 5. Read the recent activity at the bottom of the main screen to follow the download and the output of the program.
 
@@ -92,14 +92,16 @@ The application is distributed as a GitHub release APK.
 
 1. Install the APK.
 2. Open the application and allow notifications.
-3. Open the Settings page and enter the e-mail address and the password of the HoneyGain account.
-4. Enter the device name that the account should use; it must be unique to this device.
+3. Open the Settings page and enter the orchestrator URL and the orchestrator API key.
+4. Enter the device name that the orchestrator should assign an account to; it must be unique to this device.
 5. Allow the battery optimisation exemption so that the collector keeps running.
 6. Enable the collector from the main screen, or enable the automatic start so that the collector starts with the device.
 
 ## ⚙️ Configuration
 
-The settings are stored in `collector-settings.json` in the private `files` directory of the application. The Settings page writes that file; the defaults below apply to every key that the file does not contain.
+The image runtime settings are stored in `image-runtime-settings.json` and the orchestrator settings are stored in `orchestrator-settings.json`, both in the private `files` directory of the application. The Settings page writes those files; the defaults below apply to every key that the files do not contain.
+
+`image-runtime-settings.json`:
 
 ```json
 {
@@ -109,13 +111,22 @@ The settings are stored in `collector-settings.json` in the private `files` dire
   "imageRepository": "honeygain/honeygain",
   "imageTag": "latest",
   "deviceName": "my-android",
-  "emailAddress": "",
-  "password": "",
   "isAutoStartEnabled": false,
   "isGatheringEnabled": false,
   "maximumExtractedBytes": 4294967296,
   "maximumArchiveEntries": 200000,
-  "maximumLogLines": 400
+  "maximumLogLines": 400,
+  "retryIntervalMinutes": 10
+}
+```
+
+`orchestrator-settings.json`:
+
+```json
+{
+  "deviceName": "my-android",
+  "url": "https://orchestrator.example.org/api",
+  "apiKey": "[[API_KEY]]"
 }
 ```
 
@@ -126,16 +137,17 @@ The settings are stored in `collector-settings.json` in the private `files` dire
 | `registryServiceName` | The service name that the token request declares. |
 | `imageRepository` | The repository of the image. |
 | `imageTag` | The tag that is resolved on every run. |
-| `deviceName` | The device name that the account registers. Required, and entered by the user. |
-| `emailAddress` | The e-mail address of the HoneyGain account. |
-| `password` | The password of the HoneyGain account. |
+| `deviceName` | The device name that the image registers with HoneyGain and that the orchestrator assigns an account to. Required, and entered by the user. |
+| `orchestrator.url` | The absolute HTTPS address of the HoneyGain Orchestrator. |
+| `orchestrator.apiKey` | The bearer key that authorises the account request. |
 | `isAutoStartEnabled` | Starts the collector after the device boots and after the application is updated. |
 | `isGatheringEnabled` | Records whether the owner enabled gathering. It is written only by the main-screen toggle, is never changed by the application, a failure, or a retry, and keeps the retry running until the owner turns gathering off. |
 | `maximumExtractedBytes` | The largest total size to which the layers may extract. |
 | `maximumArchiveEntries` | The largest number of entries that one layer may contain. |
 | `maximumLogLines` | The number of lines that the main screen retains. |
+| `retryIntervalMinutes` | The interval between a failure or an exit and the next run. |
 
-The e-mail address, the password, and the device name are passed to the image as `tou-accept -email <address> -pass <password> -device <name>`, matching the documented container invocation, and also through the `EMAIL`, `PASSWORD`, and `DEVICE_NAME` environment variables. They are never written to the log.
+The e-mail address and the password retrieved from the orchestrator, and the device name, are passed to the image as `tou-accept -email <address> -pass <password> -device <name>`, matching the documented container invocation, and also through the `EMAIL`, `PASSWORD`, and `DEVICE_NAME` environment variables. They are never written to the log.
 
 ## 🔑 Permissions
 
@@ -150,7 +162,7 @@ The e-mail address, the password, and the device name are passed to the image as
 
 ## 🛡️ Privacy and Data
 
-The application stores the credentials of the HoneyGain account in order to pass them to the image it runs, and it forwards the account traffic that the image produces. It does not collect analytics, telemetry, or diagnostics.
+The application stores the orchestrator settings in order to retrieve the account credentials for the image it runs, and it forwards the account traffic that the image produces. It does not collect analytics, telemetry, or diagnostics.
 
 Downloaded images, extracted runtime files, and logs are kept inside the private `files` directory of the application and are removed when the application data is cleared. See [PRIVACY.md](PRIVACY.md) for the full statement.
 
@@ -198,7 +210,9 @@ dotnet build HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj -f n
 
 | Project | Type | Purpose |
 |---------|------|---------|
-| `HoneyGain.Collector.Android` | Android application (`net10.0-android`) | Android UI, foreground service, ImageRuntime integration, battery exemption, and native proot libraries. |
+| `HoneyGain.Collector.Android` | Android application (`net10.0-android`) | Android UI, foreground service, ImageRuntime and Orchestrator.Client integration, battery exemption, and native proot libraries. |
+| `HoneyGain.ImageRuntime` | NuGet package (`2.0.0`) | Shared registry, extraction, persistence, runtime, logging, and retry orchestration. |
+| `HoneyGain.Orchestrator.Client` | NuGet package (`1.0.0`) | Typed account assignment client for the HoneyGain orchestrator. |
 | `HoneyGain.Collector.Android.UnitTests` | NUnit unit tests (`net10.0`) | Fast, deterministic tests for platform-independent collector contracts and state. |
 
 ## 🏗️ Architecture
