@@ -5,8 +5,8 @@ The runtime behaviour is verified by the `HoneyGain.ImageRuntime` package and it
 ## Commands
 
 ```bash
-dotnet build HoneyGainGatherer.slnx
-dotnet test HoneyGainGatherer.slnx
+dotnet build HoneyGain.Collector.Android.slnx
+dotnet test HoneyGain.Collector.Android.slnx
 ```
 
 The Android activities, foreground service, notification permission, battery exemption, APK installation, native proot loading, and device-specific process behaviour require manual validation on a physical or emulated Android device.

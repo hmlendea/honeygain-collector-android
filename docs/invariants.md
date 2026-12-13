@@ -1,7 +1,7 @@
 # Invariants
 
 - Runtime behaviour comes from `HoneyGain.ImageRuntime`; the repository must not reintroduce a bespoke registry, extraction, runtime, or settings implementation.
-- Only one continuous gatherer run is active per application process.
+- Only one continuous collector run is active per application process.
 - The active image is selected by the `current-image` pointer when it resolves.
 - A new image is extracted into its own digest-labelled directory before older images are removed.
 - Archive destinations must remain inside the image runtime root.
@@ -13,5 +13,5 @@
 - While gathering is enabled, a failed or stopped run is retried continuously until gathering succeeds or the owner disables it.
 - A fresh account is retrieved from the orchestrator on every attempt, so a retry never reuses the account of a previous attempt.
 - Settings files use camelCase keys and tolerate missing keys by applying defaults.
-- Logging failure does not interrupt the gatherer.
+- Logging failure does not interrupt the collector.
 - Credentials and API keys must not be persisted in logs.

@@ -1,6 +1,6 @@
 # Documentation index
 
-HoneyGain Gatherer is a .NET for Android application that obtains the configured HoneyGain account, resolves the matching Docker image, extracts it into private storage, and supervises the extracted program through proot.
+HoneyGain Collector for Android is a .NET for Android application that obtains the configured HoneyGain account, resolves the matching Docker image, extracts it into private storage, and supervises the extracted program through proot.
 
 ## Start here
 

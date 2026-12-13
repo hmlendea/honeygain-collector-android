@@ -4,12 +4,12 @@ The application stores state below the Android private files directory:
 
 ```text
 files/
-├── gatherer-settings.json
+├── collector-settings.json
 ├── current-image
 ├── images/
 │   └── linux-<architecture>-<digest>/rootfs/
 ├── logs/
-│   └── gatherer.log*
+│   └── collector.log*
 └── proot-tmp/
 ```
 

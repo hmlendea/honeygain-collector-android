@@ -1,6 +1,6 @@
-# HoneyGain Gatherer Roadmap
+# HoneyGain Collector for Android Roadmap
 
-This roadmap covers the planned evolution of the HoneyGain Gatherer over the next two quarters. The application is maintained during spare time, so priorities are indicative rather than committed, and uncertain labour is marked as tentative.
+This roadmap covers the planned evolution of the HoneyGain Collector for Android over the next two quarters. The application is maintained during spare time, so priorities are indicative rather than committed, and uncertain labour is marked as tentative.
 
 ## 📑 Table of Contents
 
@@ -73,8 +73,8 @@ This roadmap covers the planned evolution of the HoneyGain Gatherer over the nex
 
 ## 🤝 Contribution
 
-External contributions are welcome. Propose roadmap refinements or implementation suggestions via repository [issues](https://github.com/hmlendea/honeygain-gatherer-android/issues) and focused pull requests aligned with current priorities.
+External contributions are welcome. Propose roadmap refinements or implementation suggestions via repository [issues](https://github.com/hmlendea/honeygain-collector-android/issues) and focused pull requests aligned with current priorities.
 
 ## 💬 Support
 
-For roadmap questions, proposals, or clarifications, [open an issue](https://github.com/hmlendea/honeygain-gatherer-android/issues).
+For roadmap questions, proposals, or clarifications, [open an issue](https://github.com/hmlendea/honeygain-collector-android/issues).

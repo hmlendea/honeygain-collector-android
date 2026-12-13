@@ -12,7 +12,7 @@ The effective image selection prefers the pointer target, then the newest comple
 
 ## Logs
 
-`NuciLog` writes line-oriented records to `logs/gatherer.log` and retains rotated files. `GathererLogReader` returns the newest configured number of non-empty lines. `GathererLogEntry` preserves the raw record for inspection and derives a short timestamp/message summary for the list view.
+`NuciLog` writes line-oriented records to `logs/collector.log` and retains rotated files. `CollectorLogReader` returns the newest configured number of non-empty lines. `CollectorLogEntry` preserves the raw record for inspection and derives a short timestamp/message summary for the list view.
 
 ## Runtime contract
 

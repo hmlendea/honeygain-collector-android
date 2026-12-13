@@ -1,6 +1,6 @@
 # Security Policy
 
-This policy describes how security reports for HoneyGain Gatherer are received, validated, and disclosed, and which release channels currently receive maintenance. Only the latest release from the supported channels is maintained.
+This policy describes how security reports for HoneyGain Collector for Android are received, validated, and disclosed, and which release channels currently receive maintenance. Only the latest release from the supported channels is maintained.
 
 ## 📑 Table of Contents
 
@@ -27,7 +27,7 @@ Use this table to indicate which project versions currently receive security mai
 Please do not disclose suspected vulnerabilities publicly before maintainers have had an opportunity to validate and remediate them.
 
 To report a vulnerability:
-- [GitHub Security Advisories](https://github.com/hmlendea/honeygain-gatherer-android/security/advisories)
+- [GitHub Security Advisories](https://github.com/hmlendea/honeygain-collector-android/security/advisories)
 - Contact the maintainers directly
 
 ## 📌 Scope
@@ -60,7 +60,7 @@ This repository runs automated security scans on every push and pull request to 
 - **Dependency vulnerabilities** Reports packages that have known vulnerabilities, including transitive dependencies.
 - **Static code analysis** Runs CodeQL analysis over the C# source and uploads the results to code scanning.
 
-Results are published to the [Security](https://github.com/hmlendea/honeygain-gatherer-android/security) tab and the [Actions](https://github.com/hmlendea/honeygain-gatherer-android/actions/workflows/security.yml) workflow page.
+Results are published to the [Security](https://github.com/hmlendea/honeygain-collector-android/security) tab and the [Actions](https://github.com/hmlendea/honeygain-collector-android/actions/workflows/security.yml) workflow page.
 
 ## 🧾 Safe Harbour
 
