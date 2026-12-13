@@ -13,4 +13,4 @@ The repository contains a single Android project. Image resolution, extraction, 
 | `NuciWeb.HTTP` 1.7.2 | Android | Configured HTTP client creation. |
 | `Xamarin.AndroidX.Core` 1.15.0.1 | Android | Window insets and Android compatibility helpers. |
 
-Native proot libraries are included under `HoneyGainGatherer/Platforms/proot/arm64-v8a` and packaged for the `arm64-v8a` ABI.
+Native proot libraries are included under `HoneyGain.Collector.Android/Platforms/proot/arm64-v8a` and packaged for the `arm64-v8a` ABI.

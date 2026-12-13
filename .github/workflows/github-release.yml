@@ -21,10 +21,10 @@ jobs:
     - name: Determine the .NET version
       id: dotnet
       run: |
-        TARGET_FRAMEWORK="$(sed -n 's|.*<TargetFramework>\(.*\)</TargetFramework>.*|\1|p' HoneyGainGatherer/HoneyGainGatherer.csproj | head -n 1)"
+        TARGET_FRAMEWORK="$(sed -n 's|.*<TargetFramework>\(.*\)</TargetFramework>.*|\1|p' HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj | head -n 1)"
 
         if [[ -z "${TARGET_FRAMEWORK}" ]]; then
-          echo 'ERROR: Could not determine the target framework from HoneyGainGatherer/HoneyGainGatherer.csproj.' >&2
+          echo 'ERROR: Could not determine the target framework from HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj.' >&2
           exit 1
         fi
 
@@ -48,14 +48,14 @@ jobs:
         echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
     - name: Build the release APK
-      run: dotnet publish HoneyGainGatherer/HoneyGainGatherer.csproj -c Release -f net10.0-android --no-restore
+      run: dotnet publish HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj -c Release -f net10.0-android --no-restore
 
     - name: Name the release APK
-      run: mv HoneyGainGatherer/bin/Release/net10.0-android/publish/*-Signed.apk "HoneyGainGatherer_v${{ steps.version.outputs.version }}.apk"
+      run: mv HoneyGain.Collector.Android/bin/Release/net10.0-android/publish/*-Signed.apk "HoneyGain.Collector.Android_v${{ steps.version.outputs.version }}.apk"
 
     - name: Publish the release asset
       uses: softprops/action-gh-release@v2
       with:
-        files: HoneyGainGatherer_v*.apk
+        files: HoneyGain.Collector.Android_v*.apk
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

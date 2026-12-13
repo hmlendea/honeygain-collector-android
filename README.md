@@ -1,9 +1,9 @@
 [![Donate](https://img.shields.io/badge/-%E2%99%A5%20Donate-%23ff69b4)](https://hmlendea.go.ro/funding)
-[![Build Status](https://github.com/hmlendea/honeygain-gatherer-android/actions/workflows/dotnet.yml/badge.svg)](https://github.com/hmlendea/honeygain-gatherer-android/actions/workflows/dotnet.yml)
-[![Security Scan](https://github.com/hmlendea/honeygain-gatherer-android/actions/workflows/security.yml/badge.svg)](https://github.com/hmlendea/honeygain-gatherer-android/actions/workflows/security.yml)
-[![License](https://img.shields.io/github/license/hmlendea/honeygain-gatherer-android)](https://github.com/hmlendea/honeygain-gatherer-android/blob/master/LICENSE)
+[![Build Status](https://github.com/hmlendea/honeygain-collector-android/actions/workflows/dotnet.yml/badge.svg)](https://github.com/hmlendea/honeygain-collector-android/actions/workflows/dotnet.yml)
+[![Security Scan](https://github.com/hmlendea/honeygain-collector-android/actions/workflows/security.yml/badge.svg)](https://github.com/hmlendea/honeygain-collector-android/actions/workflows/security.yml)
+[![License](https://img.shields.io/github/license/hmlendea/honeygain-collector-android)](https://github.com/hmlendea/honeygain-collector-android/blob/master/LICENSE)
 
-# HoneyGain Gatherer
+# HoneyGain Collector for Android
 
 An Android application that downloads the latest `honeygain/honeygain` image from Docker Hub, stores it privately on the device, extracts it, and runs the resulting program directly, without Docker, without a container runtime, and without the official application.
 
@@ -55,10 +55,10 @@ Images are stored per digest, so a run whose digest matches the extracted image 
 - **Mandatory device name** — the user enters the name under which the account registers the device; nothing is detected or invented.
 - **Donate button** — opens the funding page of the author, with the same appearance as the reference projects.
 - **Dark theme** — follows the device system theme with dedicated dark colours and system-bar contrast.
-- **Foreground service** — keeps the gatherer running with an ongoing notification.
+- **Foreground service** — keeps the collector running with an ongoing notification.
 - **Continuous recovery** — while the owner leaves gathering enabled, stopped or failed image runs retry continuously and retrieve a fresh account from the orchestrator before every attempt.
-- **Automatic start** — the gatherer starts after the device boots and after the application is updated, when the option is enabled.
-- **Battery exemption** — requests the exemption that a permanently running gatherer requires.
+- **Automatic start** — the collector starts after the device boots and after the application is updated, when the option is enabled.
+- **Battery exemption** — requests the exemption that a permanently running collector requires.
 - **Activity log** — the recent progress, the download steps, and the output of the image are shown on the main screen and retained in a log file.
 - **Single stored image** — only the latest image version is kept; when a new digest is extracted the previous version is removed automatically, and the main screen reports the size and completeness of the one image.
 - **Romanian language** — the interface is available in English and Romanian, and follows the language of the device; on Android 13 and newer the per-application language can also be selected in the system settings.
@@ -94,12 +94,12 @@ The application is distributed as a GitHub release APK.
 2. Open the application and allow notifications.
 3. Open the Settings page and enter the e-mail address and the password of the HoneyGain account.
 4. Enter the device name that the account should use; it must be unique to this device.
-5. Allow the battery optimisation exemption so that the gatherer keeps running.
-6. Enable the gatherer from the main screen, or enable the automatic start so that the gatherer starts with the device.
+5. Allow the battery optimisation exemption so that the collector keeps running.
+6. Enable the collector from the main screen, or enable the automatic start so that the collector starts with the device.
 
 ## ⚙️ Configuration
 
-The settings are stored in `gatherer-settings.json` in the private `files` directory of the application. The Settings page writes that file; the defaults below apply to every key that the file does not contain.
+The settings are stored in `collector-settings.json` in the private `files` directory of the application. The Settings page writes that file; the defaults below apply to every key that the file does not contain.
 
 ```json
 {
@@ -129,7 +129,7 @@ The settings are stored in `gatherer-settings.json` in the private `files` direc
 | `deviceName` | The device name that the account registers. Required, and entered by the user. |
 | `emailAddress` | The e-mail address of the HoneyGain account. |
 | `password` | The password of the HoneyGain account. |
-| `isAutoStartEnabled` | Starts the gatherer after the device boots and after the application is updated. |
+| `isAutoStartEnabled` | Starts the collector after the device boots and after the application is updated. |
 | `isGatheringEnabled` | Records whether the owner enabled gathering. It is written only by the main-screen toggle, is never changed by the application, a failure, or a retry, and keeps the retry running until the owner turns gathering off. |
 | `maximumExtractedBytes` | The largest total size to which the layers may extract. |
 | `maximumArchiveEntries` | The largest number of entries that one layer may contain. |
@@ -142,11 +142,11 @@ The e-mail address, the password, and the device name are passed to the image as
 | Permission | Required | Purpose |
 |------------|----------|---------|
 | `INTERNET` | Yes | Downloads the image and runs the account traffic. |
-| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` | Yes | Keeps the gatherer running outside the foreground. |
-| `POST_NOTIFICATIONS` | Yes | Shows the ongoing gatherer notification. |
-| `RECEIVE_BOOT_COMPLETED` | No | Starts the gatherer after the device boots. |
-| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | No | Requests the exemption that keeps the gatherer running. |
-| `WAKE_LOCK` | No | Keeps the device awake while the gatherer runs. |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` | Yes | Keeps the collector running outside the foreground. |
+| `POST_NOTIFICATIONS` | Yes | Shows the ongoing collector notification. |
+| `RECEIVE_BOOT_COMPLETED` | No | Starts the collector after the device boots. |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | No | Requests the exemption that keeps the collector running. |
+| `WAKE_LOCK` | No | Keeps the device awake while the collector runs. |
 
 ## 🛡️ Privacy and Data
 
@@ -167,38 +167,38 @@ Downloaded images, extracted runtime files, and logs are kept inside the private
 
 ```bash
 dotnet workload install android
-dotnet build HoneyGainGatherer/HoneyGainGatherer.csproj -f net10.0-android
+dotnet build HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj -f net10.0-android
 ```
 
 ### Test
 
 ```bash
-dotnet test HoneyGainGatherer.slnx
+dotnet test HoneyGain.Collector.Android.slnx
 ```
 
 ### Run
 
 ```bash
-dotnet build HoneyGainGatherer/HoneyGainGatherer.csproj -f net10.0-android -t:Install
+dotnet build HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj -f net10.0-android -t:Install
 ```
 
 ## ⚙️ GitHub Actions
 
 | Workflow | Purpose | What it does |
 |----------|---------|--------------|
-| [.NET](https://github.com/hmlendea/honeygain-gatherer-android/blob/master/.github/workflows/dotnet.yml) | Continuous integration | Restores, builds, and tests the Android solution on every push and pull request to `master`. |
-| [GitHub Release](https://github.com/hmlendea/honeygain-gatherer-android/blob/master/.github/workflows/github-release.yml) | Release delivery | Builds the release artefacts through the shared release script and publishes the APK as a release asset when a release is published. |
-| [Security](https://github.com/hmlendea/honeygain-gatherer-android/blob/master/.github/workflows/security.yml) | Security scanning | Checks for vulnerable packages and runs CodeQL analysis on pushes, pull requests, and a weekly schedule. |
+| [.NET](https://github.com/hmlendea/honeygain-collector-android/blob/master/.github/workflows/dotnet.yml) | Continuous integration | Restores, builds, and tests the Android solution on every push and pull request to `master`. |
+| [GitHub Release](https://github.com/hmlendea/honeygain-collector-android/blob/master/.github/workflows/github-release.yml) | Release delivery | Builds the release artefacts through the shared release script and publishes the APK as a release asset when a release is published. |
+| [Security](https://github.com/hmlendea/honeygain-collector-android/blob/master/.github/workflows/security.yml) | Security scanning | Checks for vulnerable packages and runs CodeQL analysis on pushes, pull requests, and a weekly schedule. |
 
 ## 🗂️ Project Structure
 
 | Project | Type | Purpose |
 |---------|------|---------|
-| `HoneyGainGatherer` | Android application (`net10.0-android`) | Android UI, foreground service, ImageRuntime integration, battery exemption, and native proot libraries. |
+| `HoneyGain.Collector.Android` | Android application (`net10.0-android`) | Android UI, foreground service, ImageRuntime integration, battery exemption, and native proot libraries. |
 
 ## 🏗️ Architecture
 
-HoneyGainGatherer separates the platform-independent gatherer from the Android host so that the registry, extraction, and launch planning can be tested without an Android runtime.
+HoneyGain.Collector.Android separates the platform-independent collector from the Android host so that the registry, extraction, and launch planning can be tested without an Android runtime.
 
 See the [ARCHITECTURE.md](ARCHITECTURE.md) for the system context, principal components, runtime processes, ownership boundaries, dependencies, constraints, and extension points.
 
@@ -229,7 +229,7 @@ When doing so, please:
 - Revise the documentation when functionality changes
 - Properly test all modifications, including edge cases and error conditions
 - Include tests for additional or modified functionality
-- Raise a new [issue](https://github.com/hmlendea/honeygain-gatherer-android/issues) for problems or suggestions
+- Raise a new [issue](https://github.com/hmlendea/honeygain-collector-android/issues) for problems or suggestions
 
 See the [Contributing Guidelines](./CONTRIBUTING.md) for details on how to report issues, suggest enhancements, and submit changes.
 
@@ -239,17 +239,17 @@ See the [Code of Conduct](./CODE_OF_CONDUCT.md) for the standards of conduct exp
 
 ## 🔒 Security
 
-HoneyGain Gatherer runs a downloaded image with the account details that the owner enters, so it bounds every download, verifies every archive entry against its runtime root, and never writes the credentials to the activity log.
+HoneyGain Collector for Android runs a downloaded image with the account details that the owner enters, so it bounds every download, verifies every archive entry against its runtime root, and never writes the credentials to the activity log.
 
 For information on reporting security vulnerabilities, see the [Security Policy](./SECURITY.md).
 
 ## 💬 Support
 
-For support, please [open an issue](https://github.com/hmlendea/honeygain-gatherer-android/issues).
+For support, please [open an issue](https://github.com/hmlendea/honeygain-collector-android/issues).
 
 ## 💝 Project Engagement
 
-Discovered a problem with HoneyGain Gatherer or have a suggestion for it? [Open an issue](https://github.com/hmlendea/honeygain-gatherer-android/issues)!
+Discovered a problem with HoneyGain Collector for Android or have a suggestion for it? [Open an issue](https://github.com/hmlendea/honeygain-collector-android/issues)!
 
 If you find this project useful, consider [funding it](https://hmlendea.go.ro/funding) or starring ⭐️ it on GitHub!
 

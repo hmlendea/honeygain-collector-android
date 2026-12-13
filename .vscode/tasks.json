@@ -7,7 +7,7 @@
             "type": "process",
             "args": [
                 "build",
-                "${workspaceFolder}/HoneyGainGatherer.slnx",
+                "${workspaceFolder}/HoneyGain.Collector.Android.slnx",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
@@ -19,7 +19,7 @@
             "type": "process",
             "args": [
                 "publish",
-                "${workspaceFolder}/HoneyGainGatherer.slnx",
+                "${workspaceFolder}/HoneyGain.Collector.Android.slnx",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
@@ -33,7 +33,7 @@
                 "watch",
                 "run",
                 "--project",
-                "${workspaceFolder}/HoneyGainGatherer/HoneyGainGatherer.csproj"
+                "${workspaceFolder}/HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj"
             ],
             "problemMatcher": "$msCompile"
         }

@@ -4,13 +4,13 @@ This document complements the root [architecture document](../ARCHITECTURE.md) w
 
 ## Boundary
 
-All image-runtime behaviour lives in the `HoneyGain.ImageRuntime` package. The `HoneyGainGatherer` project supplies the Android adapters and composes the package at the composition root in `HoneyGainGatherer.Platform.AndroidGathererRuntime`. The repository contains no bespoke registry, extraction, runtime, or settings implementation.
+All image-runtime behaviour lives in the `HoneyGain.ImageRuntime` package. The `HoneyGain.Collector.Android` project supplies the Android adapters and composes the package at the composition root in `HoneyGain.Collector.Android.Platform.AndroidCollectorRuntime`. The repository contains no bespoke registry, extraction, runtime, or settings implementation.
 
 ```text
 Android activities and service
         |
         v
-AndroidGathererRuntime
+AndroidCollectorRuntime
         |
         v
 BackgroundImageRunner -> ImageRunner -> RegistryClient
@@ -24,14 +24,14 @@ BackgroundImageRunner -> ImageRunner -> RegistryClient
 
 ## Composition
 
-`AndroidGathererRuntime` creates the HTTP client, `OrchestratorClient`, `RegistryClient`, `ImageExtractor`, `ProotRuntimeExecutor`, `ImageRunner`, and `BackgroundImageRunner`, all from `HoneyGain.ImageRuntime`. The service owns the runtime until cancellation or an unrecoverable exception, and re-creates it while the owner's gathering intent remains enabled.
+`AndroidCollectorRuntime` creates the HTTP client, `OrchestratorClient`, `RegistryClient`, `ImageExtractor`, `ProotRuntimeExecutor`, `ImageRunner`, and `BackgroundImageRunner`, all from `HoneyGain.ImageRuntime`. The service owns the runtime until cancellation or an unrecoverable exception, and re-creates it while the owner's gathering intent remains enabled.
 
 ## Ownership
 
 - Activities own user interaction and never perform the continuous loop themselves.
 - The foreground service owns cancellation and the runtime lifetime.
 - `HoneyGain.ImageRuntime` owns image and process semantics; the repository does not fork them.
-- `GathererRunCoordinator` serialises starts within one application process.
+- `CollectorRunCoordinator` serialises starts within one application process.
 
 ## Extension points
 

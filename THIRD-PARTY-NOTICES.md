@@ -3,7 +3,7 @@
 This application executes the extracted HoneyGain image on devices without
 superuser access through **proot**, a user-space implementation of `chroot`.
 The following third-party components are bundled as native libraries of the
-application, under `HoneyGainGatherer/Platforms/proot/arm64-v8a`.
+application, under `HoneyGain.Collector.Android/Platforms/proot/arm64-v8a`.
 
 | Component | Version | Licence | Source |
 |-----------|---------|---------|--------|

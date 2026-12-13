@@ -1,6 +1,6 @@
 # Configuration
 
-`JsonSettingsStore` from `HoneyGain.ImageRuntime` reads `gatherer-settings.json` from the private application files directory. Reads begin with compiled defaults, then merge valid persisted values. Writes use a temporary file followed by replacement.
+`JsonSettingsStore` from `HoneyGain.ImageRuntime` reads `collector-settings.json` from the private application files directory. Reads begin with compiled defaults, then merge valid persisted values. Writes use a temporary file followed by replacement.
 
 ## Persisted settings
 

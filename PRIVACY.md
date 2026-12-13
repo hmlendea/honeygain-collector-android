@@ -1,6 +1,6 @@
 # Privacy and Personal Data
 
-This document describes how HoneyGain Gatherer handles personal data. The application is self-hosted on the owner's own device, and its purpose is to run the official HoneyGain program, so the personal data that it handles is the data that the HoneyGain account and the program require.
+This document describes how HoneyGain Collector for Android handles personal data. The application is self-hosted on the owner's own device, and its purpose is to run the official HoneyGain program, so the personal data that it handles is the data that the HoneyGain account and the program require.
 
 ## 📑 Table of Contents
 
@@ -21,7 +21,7 @@ This document describes how HoneyGain Gatherer handles personal data. The applic
 
 ## 🔎 What This Document Covers
 
-This document describes how HoneyGain Gatherer at [https://github.com/hmlendea/honeygain-gatherer-android](https://github.com/hmlendea/honeygain-gatherer-android) manages personal data. It covers the application conduct and verified integrations described below. Where the software is self-hosted, the instance operator may have separate responsibilities described below.
+This document describes how HoneyGain Collector for Android at [https://github.com/hmlendea/honeygain-collector-android](https://github.com/hmlendea/honeygain-collector-android) manages personal data. It covers the application conduct and verified integrations described below. Where the software is self-hosted, the instance operator may have separate responsibilities described below.
 
 ## 🏠 Self-Hosted Deployments
 
@@ -56,7 +56,7 @@ The application processes the data described above for these verified functions:
 
 ## 🗄️ Storage, Retention, and Deletion
 
-The settings, including the e-mail address, the password, and the device name, are stored in `gatherer-settings.json` in the private `files` directory of the application. The downloaded images and their extracted files are stored in `images/` in the same directory, and the activity log is stored in `logs/gatherer.log`. These files persist until the owner changes them or clears the application data. The owner controls deletion, because clearing the application data or uninstalling the application removes every file.
+The settings, including the e-mail address, the password, and the device name, are stored in `collector-settings.json` in the private `files` directory of the application. The downloaded images and their extracted files are stored in `images/` in the same directory, and the activity log is stored in `logs/collector.log`. These files persist until the owner changes them or clears the application data. The owner controls deletion, because clearing the application data or uninstalling the application removes every file.
 
 ## 🔗 External Processing and Integrations
 

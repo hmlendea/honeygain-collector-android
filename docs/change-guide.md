@@ -6,7 +6,7 @@ Runtime behaviour belongs to the `HoneyGain.ImageRuntime` package. Report or con
 
 ## Android behaviour
 
-Use `AndroidGathererRuntime` as the composition root. Changes to the service, boot receiver, permissions, layouts, or native libraries require device validation.
+Use `AndroidCollectorRuntime` as the composition root. Changes to the service, boot receiver, permissions, layouts, or native libraries require device validation.
 
 ## Registry or image format
 

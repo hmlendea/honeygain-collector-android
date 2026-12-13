@@ -2,7 +2,7 @@
 
 ## Framework and destination
 
-`AndroidGathererRuntime` configures `NuciLogger` with info-level minimum logging, file output, tolerated write failures, and `logs/gatherer.log` as the destination. Up to seven retained log files are configured by the runtime.
+`AndroidCollectorRuntime` configures `NuciLogger` with info-level minimum logging, file output, tolerated write failures, and `logs/collector.log` as the destination. Up to seven retained log files are configured by the runtime.
 
 ## Operations and fields
 
@@ -10,7 +10,7 @@ Operations include account retrieval, image resolution, image download, image ex
 
 ## User-facing view
 
-The main activity reads recent non-empty lines, displays a summary, and opens the complete raw record when a row is tapped. Clearing the log removes the current and rotated files. Progress is also published in memory through `GathererProgressState` for the current process.
+The main activity reads recent non-empty lines, displays a summary, and opens the complete raw record when a row is tapped. Clearing the log removes the current and rotated files. Progress is also published in memory through `CollectorProgressState` for the current process.
 
 ## Sensitive data
 

@@ -1,6 +1,6 @@
-# HoneyGain Gatherer Architecture
+# HoneyGain Collector for Android Architecture
 
-This document describes the current architecture of HoneyGain Gatherer, an Android application that downloads the latest `honeygain/honeygain` image from Docker Hub, extracts it into a private runtime root, and runs the extracted program directly. It covers the Android host and the boundary to the `HoneyGain.ImageRuntime` package that implements the image runtime.
+This document describes the current architecture of HoneyGain Collector for Android, an Android application that downloads the latest `honeygain/honeygain` image from Docker Hub, extracts it into a private runtime root, and runs the extracted program directly. It covers the Android host and the boundary to the `HoneyGain.ImageRuntime` package that implements the image runtime.
 
 ## 📑 Table of Contents
 
@@ -37,7 +37,7 @@ This document describes the current architecture of HoneyGain Gatherer, an Andro
 
 ## 🎯 Purpose
 
-HoneyGain Gatherer runs the official HoneyGain program on an Android device without Docker, without a container runtime, and without the official application. Its responsibility is to resolve the latest image, to store it privately, to extract it, to start it with the account arguments that the container image documents, and to keep it running with a configurable retry. The document records the boundaries that keep the Android host thin, with all image-runtime behaviour delegated to the `HoneyGain.ImageRuntime` package.
+HoneyGain Collector for Android runs the official HoneyGain program on an Android device without Docker, without a container runtime, and without the official application. Its responsibility is to resolve the latest image, to store it privately, to extract it, to start it with the account arguments that the container image documents, and to keep it running with a configurable retry. The document records the boundaries that keep the Android host thin, with all image-runtime behaviour delegated to the `HoneyGain.ImageRuntime` package.
 
 ## 🌐 System Context
 
@@ -45,12 +45,12 @@ The application is one process on the device. It exchanges data with the Docker 
 
 ```mermaid
 graph LR
-    Owner[Device owner] -->|enters account details| App[HoneyGain Gatherer]
+    Owner[Device owner] -->|enters account details| App[HoneyGain Collector for Android]
     App -->|anonymous pull token, manifest, layers| Registry[Docker registry]
     App -->|starts with account arguments| Program[Extracted honeygain program]
     Program -->|account traffic| HoneyGain[HoneyGain service]
-    App -->|writes| Settings[(gatherer-settings.json)]
-    App -->|appends| Log[(logs/gatherer.log)]
+    App -->|writes| Settings[(collector-settings.json)]
+    App -->|appends| Log[(logs/collector.log)]
     App -->|extracts| Images[(images/ runtime roots)]
     Publisher[Image publisher] -->|publishes| Registry
 ```
@@ -67,13 +67,13 @@ The repository implements a thin Android host over the `HoneyGain.ImageRuntime` 
 
 ```mermaid
 graph TB
-    subgraph Android["HoneyGainGatherer (net10.0-android)"]
+    subgraph Android["HoneyGain.Collector.Android (net10.0-android)"]
         MA[MainActivity]
         SA[SettingsActivity]
-        SVC[GathererForegroundService]
-        RT[AndroidGathererRuntime]
+        SVC[CollectorForegroundService]
+        RT[AndroidCollectorRuntime]
         PL[SystemProcessLauncher]
-        PP[GathererPlatform]
+        PP[CollectorPlatform]
     end
     subgraph Package["HoneyGain.ImageRuntime (NuGet)"]
         IG[ImageRunner]
@@ -99,19 +99,19 @@ graph TB
 The principal architecture boundaries are:
 - **Package:** Implements the image runtime and depends only on the BCL and its own packages. It is consumed, not forked.
 - **Platform:** Holds the Android adapters and depends on the package. It supplies the platform values and ports at the composition root.
-- **Composition root:** `AndroidGathererRuntime` wires the package services with the Android adapters, so no package type resolves a platform dependency.
+- **Composition root:** `AndroidCollectorRuntime` wires the package services with the Android adapters, so no package type resolves a platform dependency.
 
 ## 🔄 Runtime Process
 
-The application starts when the owner opens it, or when the boot receiver starts the background service. The service then runs the gatherer continuously until the owner stops it.
+The application starts when the owner opens it, or when the boot receiver starts the background service. The service then runs the collector continuously until the owner stops it.
 
 ```mermaid
 flowchart TD
-    Start[MainActivity or BootReceiver] --> Service[GathererForegroundService.OnStartCommand]
+    Start[MainActivity or BootReceiver] --> Service[CollectorForegroundService.OnStartCommand]
     Service --> Load[Load settings]
     Load --> Intent{Gathering enabled by the owner?}
     Intent -->|no| Stop[Do not start]
-    Intent -->|yes| Runtime[Create AndroidGathererRuntime]
+    Intent -->|yes| Runtime[Create AndroidCollectorRuntime]
     Runtime --> Loop[BackgroundImageRunner.RunContinuouslyAsync]
     Loop --> Account[Retrieve a fresh account from the orchestrator]
     Account --> Gather[ImageRunner.RunAsync]
@@ -123,15 +123,15 @@ flowchart TD
 ```
 
 The principal runtime sequence is:
-1. The activity or the boot receiver starts `GathererForegroundService`, which loads the settings and refuses to start when the credentials are incomplete or the owner has gathering disabled.
-2. The service composes `AndroidGathererRuntime`, which builds the package services and selects the executor, and then enters `BackgroundImageRunner.RunContinuouslyAsync`.
+1. The activity or the boot receiver starts `CollectorForegroundService`, which loads the settings and refuses to start when the credentials are incomplete or the owner has gathering disabled.
+2. The service composes `AndroidCollectorRuntime`, which builds the package services and selects the executor, and then enters `BackgroundImageRunner.RunContinuouslyAsync`.
 3. Each iteration retrieves a fresh account from the orchestrator, resolves the latest digest, extracts it when it is new, starts it, and waits for exit, then waits for the configured retry interval before the next iteration, which continues while the owner keeps gathering enabled.
 
 ## 🧩 Components
 
 | Component | Responsibility | Principal Dependencies | Lifetime or Ownership |
 |-----------|----------------|------------------------|-----------------------|
-| `AndroidGathererRuntime` | Composes the package services with the Android adapters and exposes the continuous run, as `IAndroidGathererRuntime` | `ImageRunner`, `ImageRuntimeLog`, `IImageRuntimePaths`, `NetworkInterfaceNameServerSource`, `IGathererRunCoordinator` | Owned by the service for the duration of the run |
+| `AndroidCollectorRuntime` | Composes the package services with the Android adapters and exposes the continuous run, as `IAndroidCollectorRuntime` | `ImageRunner`, `ImageRuntimeLog`, `IImageRuntimePaths`, `NetworkInterfaceNameServerSource`, `ICollectorRunCoordinator` | Owned by the service for the duration of the run |
 | `BackgroundImageRunner` | Retrieves a fresh account on every attempt, repeats the run, and applies the retry interval | `IImageRunner`, `IAccountSource`, `IImageRuntimeLog` | Created per run |
 | `ImageRunner` | Resolves, extracts, and starts one image | `IRegistryClient`, `IImageExtractor`, `IRuntimeExecutor`, `RuntimePlanBuilder`, `IImageRuntimePaths` | Created per run |
 | `RegistryClient` | Speaks the Docker Registry HTTP API v2 | `HttpClient` | Created per run |
@@ -139,10 +139,10 @@ The principal runtime sequence is:
 | `RuntimePlanBuilder` | Builds the account arguments, the proot arguments, and the resolver configuration | `ImageRuntimePaths`, `RuntimePlatform` | Static |
 | `ProotRuntimeExecutor` | Starts the image through the bundled proot user-space chroot, which needs no superuser access | `IProcessLauncher`, `IImageRuntimeLog` | Created per run |
 | `ImageRuntimeLog` | Appends the activity log to a bounded file through NuciLog | File system | Created per run |
-| `GathererRunCoordinator` | Serialises the runs so that only one image runs at a time, as `IGathererRunCoordinator` | Semaphore | Device-scoped |
-| `GathererForegroundService` | Starts and stops the continuous run | `IAndroidGathererRuntime`, `ISettingsStore` | Device-scoped |
-| `MainActivity` | Shows the state and the activity log, and starts the gatherer | `ISettingsStore`, `IBatteryOptimisationHelper`, `GathererLogReader`, `GathererLogEntry`, `LogEntryAdapter` | Foreground |
-| `GathererLogEntry` | Pairs a raw log line with the simplified form that the activity list shows | None | Created per refresh |
+| `CollectorRunCoordinator` | Serialises the runs so that only one image runs at a time, as `ICollectorRunCoordinator` | Semaphore | Device-scoped |
+| `CollectorForegroundService` | Starts and stops the continuous run | `IAndroidCollectorRuntime`, `ISettingsStore` | Device-scoped |
+| `MainActivity` | Shows the state and the activity log, and starts the collector | `ISettingsStore`, `IBatteryOptimisationHelper`, `CollectorLogReader`, `CollectorLogEntry`, `LogEntryAdapter` | Foreground |
+| `CollectorLogEntry` | Pairs a raw log line with the simplified form that the activity list shows | None | Created per refresh |
 | `LogEntryAdapter` | Renders the simplified log entries with alternating row backgrounds | `ArrayAdapter` | Attached to the log list |
 | `BatteryOptimisationHelper` | Inspects and requests the battery optimisation exemption, as `IBatteryOptimisationHelper` | `PowerManager` | Foreground |
 | `SettingsActivity` | Edits the device name, the account, and the retry interval | `ISettingsStore` | Foreground |
@@ -151,7 +151,7 @@ The principal runtime sequence is:
 
 ### Image Runtime Package
 
-Source: the `HoneyGain.ImageRuntime` NuGet package, referenced from `HoneyGainGatherer/HoneyGainGatherer.csproj`.
+Source: the `HoneyGain.ImageRuntime` NuGet package, referenced from `HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj`.
 
 Responsibilities:
 - Resolve and download the image.
@@ -167,14 +167,14 @@ Boundary rules:
 ### Android Host
 
 Paths:
-- `HoneyGainGatherer/Platform`
-- `HoneyGainGatherer/Resources`
+- `HoneyGain.Collector.Android/Platform`
+- `HoneyGain.Collector.Android/Resources`
 
 Responsibilities:
 - Supply the process launcher, the settings store, and the platform description.
 - Provide the screens and the background service.
 - Handle the system-bar insets.
-- Compose the package at `AndroidGathererRuntime`.
+- Compose the package at `AndroidCollectorRuntime`.
 
 Boundary rules:
 - The area depends on the package, and the package must not depend on it.
@@ -190,10 +190,10 @@ flowchart LR
     Digest -->|names| Directory[images/linux-ARCH-DIGEST]
     Registry -->|layers| Extract[ImageExtractor]
     Extract -->|files| Root[images/DIGEST/rootfs]
-    Settings[gatherer-settings.json] -->|arguments| Launch[RuntimePlanBuilder]
+    Settings[collector-settings.json] -->|arguments| Launch[RuntimePlanBuilder]
     Root --> Launch
     Launch -->|child process| Program[Extracted program]
-    Program -->|output| Log[logs/gatherer.log]
+    Program -->|output| Log[logs/collector.log]
     Digest -->|recorded in| Pointer[images/current-image]
 ```
 
@@ -202,7 +202,7 @@ flowchart LR
 | `ImageRuntimeSettings` | `JsonSettingsStore` | A camelCase JSON file in the private `files` directory | Written atomically through a temporary file; read on every run |
 | Extracted image | `HoneyGain.ImageRuntime/Storage` | Decompressed file tree under `images/ARCH-DIGEST/rootfs` | Created once per digest and reused while the digest is unchanged |
 | Current image pointer | `ImageRunner` | A text file that holds the active image directory | Overwritten after each successful start |
-| Activity log | `ImageRuntimeLog` through NuciLog | An append-only `logs/gatherer.log`, rotated at one megabyte | Appended per line; a failed append is ignored |
+| Activity log | `ImageRuntimeLog` through NuciLog | An append-only `logs/collector.log`, rotated at one megabyte | Appended per line; a failed append is ignored |
 
 ## 🔌 Interfaces and Integrations
 
@@ -214,7 +214,7 @@ flowchart LR
 | Activity log | Outbound | Line-oriented text | `IImageRuntimeLog` | Write failures are ignored so that logging never interrupts a run |
 | Image extraction | Inbound | A layer stream plus its declared size | `IImageExtractor` | A bound violation aborts the extraction and leaves the previous image intact |
 | Registry access | Outbound | `IRegistryClient`: a token, a resolved manifest, and a layer stream | `IRegistryClient` | A non-success status raises an exception |
-| Gatherer run | Inbound | `IImageRunner.RunAsync` and `IBackgroundImageRunner.RunContinuouslyAsync` | `IImageRunner`, `IBackgroundImageRunner` | A failure is reported and retried after the interval |
+| Collector run | Inbound | `IImageRunner.RunAsync` and `IBackgroundImageRunner.RunContinuouslyAsync` | `IImageRunner`, `IBackgroundImageRunner` | A failure is reported and retried after the interval |
 | Directory layout | Inbound | `IImageRuntimePaths`: the image, log, and pointer locations | `IImageRuntimePaths` | A missing directory is created on demand |
 | Local image inventory | Inbound | `ILocalImageInventory`: the listing, resolution, retention, and removal of stored images | `ILocalImageInventory` | A failed removal reports without interrupting the run |
 
@@ -278,20 +278,20 @@ Failures originate in the network, in the account retrieval, in the archive, in 
 
 ### Observability
 
-The application emits one signal: the activity log. `ImageRuntimeLog` appends each line to `logs/gatherer.log` through NuciLog, rotates the file, and `GathererLogReader` reads the most recent lines for the main screen. The log records the resolved digest, the per-layer progress, the extracted size, the selected execution mode, and the output of the program. It never records the credentials or the device name.
+The application emits one signal: the activity log. `ImageRuntimeLog` appends each line to `logs/collector.log` through NuciLog, rotates the file, and `CollectorLogReader` reads the most recent lines for the main screen. The log records the resolved digest, the per-layer progress, the extracted size, the selected execution mode, and the output of the program. It never records the credentials or the device name.
 
 ### Configuration
 
 | Configuration Area | Source | Responsibility | Supersede or Secret Policy |
 |--------------------|--------|----------------|---------------------------|
-| Account and device | `gatherer-settings.json` | The e-mail address, the password, and the device name that the program receives | Entered by the owner; never logged |
-| Registry endpoints | `gatherer-settings.json` | The registry host, the authentication host, the service name, the repository, and the tag | Defaults are compiled in and can be overridden |
-| Scheduling | `gatherer-settings.json` | The retry interval, the automatic-start preference, and the owner's gathering intent | Entered by the owner; the gathering intent is written only by the main-screen toggle |
-| Extraction bounds | `gatherer-settings.json` | The largest extracted size, the largest entry count, and the retained log lines | Defaults are compiled in |
+| Account and device | `collector-settings.json` | The e-mail address, the password, and the device name that the program receives | Entered by the owner; never logged |
+| Registry endpoints | `collector-settings.json` | The registry host, the authentication host, the service name, the repository, and the tag | Defaults are compiled in and can be overridden |
+| Scheduling | `collector-settings.json` | The retry interval, the automatic-start preference, and the owner's gathering intent | Entered by the owner; the gathering intent is written only by the main-screen toggle |
+| Extraction bounds | `collector-settings.json` | The largest extracted size, the largest entry count, and the retained log lines | Defaults are compiled in |
 
 ### Concurrency and Resource Use
 
-One image runs at a time. `GathererRunCoordinator` holds a single-entry semaphore around the continuous run, so a second start request joins the running loop instead of starting a duplicate. The process output arrives on pool threads and is serialised by the package logging implementation. The extractor runs on a pool thread because the tar reader is synchronous. The download stream is held open only for the duration of one layer.
+One image runs at a time. `CollectorRunCoordinator` holds a single-entry semaphore around the continuous run, so a second start request joins the running loop instead of starting a duplicate. The process output arrives on pool threads and is serialised by the package logging implementation. The extractor runs on a pool thread because the tar reader is synchronous. The download stream is held open only for the duration of one layer.
 
 ## 🧭 Dependency Direction and Rules
 
@@ -299,24 +299,24 @@ The package is the stable centre, and the platform depends on it. The package de
 
 ```mermaid
 graph LR
-    Platform[HoneyGainGatherer] --> Package[HoneyGain.ImageRuntime]
+    Platform[HoneyGain.Collector.Android] --> Package[HoneyGain.ImageRuntime]
     Platform --> PackagePorts[Package ports]
     PackagePorts -.implemented at composition root.-> Platform
     Package --> BCL[.NET Base Class Library]
 ```
 
 The principal dependency rules are:
-- `HoneyGain.ImageRuntime` must not reference `HoneyGainGatherer`, Android, or any platform API.
-- `HoneyGainGatherer` may reference `HoneyGain.ImageRuntime` and AndroidX.
+- `HoneyGain.ImageRuntime` must not reference `HoneyGain.Collector.Android`, Android, or any platform API.
+- `HoneyGain.Collector.Android` may reference `HoneyGain.ImageRuntime` and AndroidX.
 - A package service receives its platform dependency only through a constructor port, never by resolving a platform type.
 
 ## 📦 External Dependencies
 
 | Dependency | Responsibility | Integration Boundary | Architectural Consequence |
 |------------|----------------|----------------------|--------------------------|
-| `HoneyGain.ImageRuntime` | Provides the registry client, extractor, runtime planning, orchestrator client, settings store, and logging ports | `AndroidGathererRuntime` | The repository consumes the package instead of forking it; image-runtime behaviour changes upstream |
+| `HoneyGain.ImageRuntime` | Provides the registry client, extractor, runtime planning, orchestrator client, settings store, and logging ports | `AndroidCollectorRuntime` | The repository consumes the package instead of forking it; image-runtime behaviour changes upstream |
 | `NuciAPI.Client` | Sends typed orchestrator requests and receives typed responses | `OrchestratorClient` in the package | Keeps API request metadata and bearer authentication consistent |
-| `NuciWeb.HTTP` | Creates the configured `HttpClient` | `AndroidGathererRuntime` | Supplies the shared HTTP client; the registry and orchestrator clients depend on the abstraction, not on the package |
+| `NuciWeb.HTTP` | Creates the configured `HttpClient` | `AndroidCollectorRuntime` | Supplies the shared HTTP client; the registry and orchestrator clients depend on the abstraction, not on the package |
 | `Xamarin.AndroidX.Core` | Supplies the compat window-insets and permission helpers | `SystemBarPadding`, `MainActivity` | Keeps the inset handling consistent with the reference Android projects |
 | Docker Registry HTTP API v2 | Supplies the manifests and the layers | `RegistryClient` | The protocol is implemented directly because no container runtime exists on the device |
 
@@ -336,7 +336,7 @@ The application ships as a single APK that the owner installs, and it runs as a 
 
 | Contract | Owner | Invariant | Verification | Change Policy |
 |----------|-------|-----------|--------------|---------------|
-| `gatherer-settings.json` shape | `JsonSettingsStore` | camelCase keys, with `deviceName`, `emailAddress`, `password`, `retryIntervalMinutes`, `isGatheringEnabled`, and the registry keys | Package tests and the settings round trip | A rename requires a migration, because the persisted file is user data |
+| `collector-settings.json` shape | `JsonSettingsStore` | camelCase keys, with `deviceName`, `emailAddress`, `password`, `retryIntervalMinutes`, `isGatheringEnabled`, and the registry keys | Package tests and the settings round trip | A rename requires a migration, because the persisted file is user data |
 | Container invocation | `RuntimePlanBuilder` | `tou-accept -email <address> -pass <password> -device <name>`, matching the published image | Package tests that assert the exact argument order | A change follows a change in the published image |
 | Platform digest directory name | `ImageRuntimePaths` | `linux-<architecture>-<digest>` | Package tests | A change invalidates the stored images, which are then re-downloaded |
 
@@ -347,7 +347,7 @@ The `HoneyGain.ImageRuntime` package verifies the image runtime: the settings ro
 Execute the principal build verification with:
 
 ```bash
-dotnet build HoneyGainGatherer.slnx
+dotnet build HoneyGain.Collector.Android.slnx
 ```
 
 ## ⚠️ Design Constraints
@@ -362,7 +362,7 @@ dotnet build HoneyGainGatherer.slnx
 ### Runtime Executor
 
 1. Implement `IRuntimeExecutor` for a new execution strategy.
-2. Select the implementation in `AndroidGathererRuntime`, which is the composition root.
+2. Select the implementation in `AndroidCollectorRuntime`, which is the composition root.
 3. Verify the launch-plan contract on a device.
 
 A new executor must keep the launch plan contract: it receives a `RuntimeLaunchPlan` and returns an `IRuntimeExecution` that reports the output and the exit code.
@@ -370,15 +370,15 @@ A new executor must keep the launch plan contract: it receives a `RuntimeLaunchP
 ### Settings Store
 
 1. Implement `ISettingsStore` for a different persistence medium.
-2. Supply it from `GathererPlatform`, which is the platform composition point.
-3. Preserve the `gatherer-settings.json` contract when the medium is still a file.
+2. Supply it from `CollectorPlatform`, which is the platform composition point.
+3. Preserve the `collector-settings.json` contract when the medium is still a file.
 
 ## 🗺️ Source Map
 
 | Area | Path |
 |------|------|
 | Image runtime | `HoneyGain.ImageRuntime` NuGet package |
-| Android host | `HoneyGainGatherer` |
+| Android host | `HoneyGain.Collector.Android` |
 | Continuous integration | `.github/workflows` |
 
 ## 📚 Related Documentation
