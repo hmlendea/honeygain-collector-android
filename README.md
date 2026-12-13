@@ -174,7 +174,10 @@ dotnet build HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj -f n
 
 ```bash
 dotnet test HoneyGain.Collector.Android.slnx
+dotnet test HoneyGain.Collector.Android.IntegrationTests/HoneyGain.Collector.Android.IntegrationTests.csproj
 ```
+
+The integration-test scope is documented in [docs/integration-testing.md](docs/integration-testing.md).
 
 ### Run
 

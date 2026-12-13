@@ -14,7 +14,8 @@ namespace HoneyGain.Collector.Android.ArchitectureTests
         private static readonly string[] ProjectNames =
         [
             "HoneyGain.Collector.Android",
-            "HoneyGain.Collector.Android.ArchitectureTests"
+            "HoneyGain.Collector.Android.ArchitectureTests",
+            "HoneyGain.Collector.Android.IntegrationTests"
         ];
 
         [Test]
