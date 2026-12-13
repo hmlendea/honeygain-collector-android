@@ -3,7 +3,7 @@ using Android.Content;
 using Android.OS;
 using Java.IO;
 
-using HoneyGainGatherer.Core.Configuration;
+using HoneyGain.ImageRuntime.Configuration;
 using HoneyGainGatherer.Platform;
 
 namespace HoneyGainGatherer
@@ -34,7 +34,7 @@ namespace HoneyGainGatherer
 
             string baseDirectory = GetBaseDirectory(context);
             ISettingsStore store = GathererPlatform.CreateSettingsStore(baseDirectory);
-            GathererSettings settings = store.Load();
+            ImageRuntimeSettings settings = store.Load();
 
             // Automatic start resumes gathering that the owner keeps enabled; it never enables or
             // disables gathering on its own.

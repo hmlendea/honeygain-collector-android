@@ -8,12 +8,13 @@ using System.Threading.Tasks;
 using Android.App;
 using Android.Content;
 
-using HoneyGainGatherer.Core.Configuration;
-using HoneyGainGatherer.Core.Logging;
-using HoneyGainGatherer.Core.Registry;
-using HoneyGainGatherer.Core.Runtime;
-using HoneyGainGatherer.Core.Service;
-using HoneyGainGatherer.Core.Storage;
+using HoneyGain.ImageRuntime.Configuration;
+using HoneyGain.ImageRuntime.Logging;
+using HoneyGain.ImageRuntime.Processes;
+using HoneyGain.ImageRuntime.Registry;
+using HoneyGain.ImageRuntime.Runtime;
+using HoneyGain.ImageRuntime.Service;
+using HoneyGain.ImageRuntime.Storage;
 
 using NuciLog;
 using NuciLog.Configuration;
@@ -30,19 +31,19 @@ namespace HoneyGainGatherer.Platform
     {
         private const int StartupWindowSeconds = 20;
 
-        private readonly GathererLog log;
-        private readonly GathererPaths paths;
-        private readonly GathererSettings settings;
+        private readonly ImageRuntimeLog log;
+        private readonly ImageRuntimePaths paths;
+        private readonly ImageRuntimeSettings settings;
         private readonly RuntimePlatform platform;
         private readonly HttpClient httpClient;
-        private readonly IOrchestratorClient orchestratorClient;
+        private readonly IAccountSource accountSource;
         private readonly string baseDirectory;
         private readonly GathererRunCoordinator coordinator = new();
 
         /// <summary>
         /// Gets the log that records the progress and the output of the gatherer.
         /// </summary>
-        public IGathererLog Log => log;
+        public IImageRuntimeLog Log => log;
 
         /// <summary>
         /// Gets a value indicating whether a run is in progress.
@@ -57,7 +58,7 @@ namespace HoneyGainGatherer.Platform
         /// <param name="platform">The platform of the device.</param>
         public AndroidGathererRuntime(
             string baseDirectory,
-            GathererSettings settings,
+            ImageRuntimeSettings settings,
             RuntimePlatform platform)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
@@ -68,7 +69,7 @@ namespace HoneyGainGatherer.Platform
             this.platform = platform;
             this.baseDirectory = baseDirectory;
 
-            paths = new GathererPaths(baseDirectory);
+            paths = new ImageRuntimePaths(baseDirectory);
 
             NuciLoggerSettings loggerSettings = new()
             {
@@ -81,12 +82,12 @@ namespace HoneyGainGatherer.Platform
 
             NuciLogger loggerInstance = new(loggerSettings);
             loggerInstance.SetSourceContext<AndroidGathererRuntime>();
-            log = new GathererLog(loggerInstance);
+            log = new ImageRuntimeLog(loggerInstance);
             log.ProgressChanged += (sender, progress) => GathererProgressState.Set(progress);
 
             httpClient = HttpClientCreator.Create();
             httpClient.Timeout = TimeSpan.FromMinutes(10);
-            orchestratorClient = new OrchestratorClient(httpClient, log);
+            accountSource = new OrchestratorClient(httpClient, log);
         }
 
         /// <summary>
@@ -101,7 +102,7 @@ namespace HoneyGainGatherer.Platform
 
             IRuntimeExecutor runtimeExecutor = CreateRuntimeExecutor();
 
-            ImageGatherer gatherer = new(
+            ImageRunner runner = new(
                 new RegistryClient(httpClient),
                 extractor,
                 runtimeExecutor,
@@ -110,9 +111,9 @@ namespace HoneyGainGatherer.Platform
                 platform,
                 startupWindow: TimeSpan.FromSeconds(StartupWindowSeconds));
 
-            BackgroundGatherer background = new(
-                gatherer,
-                orchestratorClient,
+            BackgroundImageRunner background = new(
+                runner,
+                accountSource,
                 log,
                 TimeSpan.FromMinutes(settings.RetryIntervalMinutes));
 
@@ -127,18 +128,18 @@ namespace HoneyGainGatherer.Platform
         /// <returns>The executor that starts the image on this device.</returns>
         private IRuntimeExecutor CreateRuntimeExecutor()
         {
-            IEnumerable<string> nameServers = DeviceNameServers.GetAddresses();
+            INameServerSource nameServerSource = new NetworkInterfaceNameServerSource();
 
             Context context = Application.Context;
             string nativeLibraryDirectory = GetNativeLibraryDirectory(context, baseDirectory);
 
             return new ProotRuntimeExecutor(
-                new AndroidProcessLauncher(),
+                new SystemProcessLauncher(),
                 log,
                 Path.Combine(nativeLibraryDirectory, "libproot.so"),
                 Path.Combine(nativeLibraryDirectory, "libprootloader.so"),
                 Path.Combine(baseDirectory, "proot-tmp"),
-                nameServers);
+                nameServerSource.GetAddresses());
         }
 
         private static string GetNativeLibraryDirectory(Context context, string baseDirectory)
@@ -168,14 +169,14 @@ namespace HoneyGainGatherer.Platform
         {
             ArgumentNullException.ThrowIfNull(exception);
 
-            log.WriteError(GathererOperation.Gatherer, "The gatherer failed.", exception);
+            log.WriteError(ImageRuntimeOperation.ImageRuntime, OperationStatus.Failure, "The gatherer failed.", exception);
         }
 
         /// <inheritdoc/>
         public void Dispose()
         {
             httpClient.Dispose();
-            log.WriteInfo(GathererOperation.Gatherer, "The gatherer stopped.");
+            log.WriteInfo(ImageRuntimeOperation.ImageRuntime, OperationStatus.Success, "The gatherer stopped.");
         }
     }
 }

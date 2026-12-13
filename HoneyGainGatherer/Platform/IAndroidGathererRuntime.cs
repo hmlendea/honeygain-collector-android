@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-using HoneyGainGatherer.Core.Logging;
+using HoneyGain.ImageRuntime.Logging;
 
 namespace HoneyGainGatherer.Platform
 {
@@ -14,7 +14,7 @@ namespace HoneyGainGatherer.Platform
         /// <summary>
         /// Gets the log that records the progress and the output of the gatherer.
         /// </summary>
-        IGathererLog Log { get; }
+        IImageRuntimeLog Log { get; }
 
         /// <summary>
         /// Gets a value indicating whether a run is in progress.
