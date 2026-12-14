@@ -2,7 +2,7 @@
 
 ## Framework and destination
 
-`AndroidCollectorRuntime` configures `NuciLogger` with info-level minimum logging, file output, tolerated write failures, and `logs/collector.log` as the destination. Up to seven retained log files are configured by the runtime.
+`AndroidCollectorRuntime` configures `NuciLogger` with info-level minimum logging, file output, tolerated write failures, and `logs/collector.log` as the destination. Up to seven retained log files are configured by the runtime. `HoneyGain.Orchestrator.Client` records account retrieval without writing credentials.
 
 ## Operations and fields
 

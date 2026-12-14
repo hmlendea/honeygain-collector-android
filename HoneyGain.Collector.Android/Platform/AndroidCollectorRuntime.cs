@@ -16,6 +16,9 @@ using HoneyGain.ImageRuntime.Runtime;
 using HoneyGain.ImageRuntime.Service;
 using HoneyGain.ImageRuntime.Storage;
 
+using HoneyGain.Orchestrator.Client.Configuration;
+using HoneyGain.Orchestrator.Client.Service;
+
 using NuciLog;
 using NuciLog.Configuration;
 using NuciLog.Core;
@@ -34,9 +37,10 @@ namespace HoneyGain.Collector.Android.Platform
         private readonly ImageRuntimeLog log;
         private readonly ImageRuntimePaths paths;
         private readonly ImageRuntimeSettings settings;
+        private readonly OrchestratorSettings orchestratorSettings;
         private readonly RuntimePlatform platform;
         private readonly HttpClient httpClient;
-        private readonly IAccountSource accountSource;
+        private readonly ILogger logger;
         private readonly string baseDirectory;
         private readonly CollectorRunCoordinator coordinator = new();
 
@@ -54,18 +58,22 @@ namespace HoneyGain.Collector.Android.Platform
         /// Initialises a new instance of the <see cref="AndroidCollectorRuntime"/> class.
         /// </summary>
         /// <param name="baseDirectory">The private application directory.</param>
-        /// <param name="settings">The effective settings.</param>
+        /// <param name="settings">The effective image runtime settings.</param>
+        /// <param name="orchestratorSettings">The endpoint and device settings used to retrieve the account.</param>
         /// <param name="platform">The platform of the device.</param>
         public AndroidCollectorRuntime(
             string baseDirectory,
             ImageRuntimeSettings settings,
+            OrchestratorSettings orchestratorSettings,
             RuntimePlatform platform)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
             ArgumentNullException.ThrowIfNull(settings);
+            ArgumentNullException.ThrowIfNull(orchestratorSettings);
             ArgumentNullException.ThrowIfNull(platform);
 
             this.settings = settings;
+            this.orchestratorSettings = orchestratorSettings;
             this.platform = platform;
             this.baseDirectory = baseDirectory;
 
@@ -82,12 +90,12 @@ namespace HoneyGain.Collector.Android.Platform
 
             NuciLogger loggerInstance = new(loggerSettings);
             loggerInstance.SetSourceContext<AndroidCollectorRuntime>();
+            logger = loggerInstance;
             log = new ImageRuntimeLog(loggerInstance);
             log.ProgressChanged += (sender, progress) => CollectorProgressState.Set(progress);
 
             httpClient = HttpClientCreator.Create();
             httpClient.Timeout = TimeSpan.FromMinutes(10);
-            accountSource = new OrchestratorClient(httpClient, log);
         }
 
         /// <summary>
@@ -111,9 +119,12 @@ namespace HoneyGain.Collector.Android.Platform
                 platform,
                 startupWindow: TimeSpan.FromSeconds(StartupWindowSeconds));
 
-            BackgroundImageRunner background = new(
+            IImageRunner credentialRunner = new CredentialApplyingImageRunner(
                 runner,
-                accountSource,
+                new OrchestratorClient(httpClient, logger),
+                orchestratorSettings);
+            BackgroundImageRunner background = new(
+                credentialRunner,
                 log,
                 TimeSpan.FromMinutes(settings.RetryIntervalMinutes));
 

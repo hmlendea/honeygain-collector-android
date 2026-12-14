@@ -2,11 +2,11 @@
 
 ## Configuration
 
-Malformed or unreadable settings JSON is ignored and defaults are returned. Invalid values are rejected by `ImageRuntimeSettings.Validate`. The Android service does not start when the required device, orchestrator URL, or API key is absent.
+`Malformed or unreadable settings JSON is ignored and defaults are returned. Invalid registry or image values are rejected by `ImageRuntimeSettings.Validate`, and invalid orchestrator values are rejected by `OrchestratorSettings.Validate`. The Android service does not start when the required device, orchestrator URL, or API key is absent.`
 
 ## Network
 
-Non-success registry responses raise from `HttpClient`. Missing tokens, invalid manifests, missing layers, and unsupported architectures raise explicit `InvalidOperationException` or `PlatformNotSupportedException` failures. An orchestrator that cannot supply an account raises from `OrchestratorClient` as well. The background loop logs any such failure and retries after `retryIntervalMinutes`; each attempt retrieves a fresh account, and a failure never ends the loop, so the retry continues until gathering succeeds or the owner turns gathering off.
+Non-success registry responses raise from `HttpClient`. Missing tokens, invalid manifests, missing layers, and unsupported architectures raise explicit `InvalidOperationException` or `PlatformNotSupportedException` failures. An orchestrator that cannot supply an account raises from `OrchestratorClient` from `HoneyGain.Orchestrator.Client` as well. The background loop logs any such failure and retries after `retryIntervalMinutes`; each attempt retrieves a fresh account through `CredentialApplyingImageRunner`, and a failure never ends the loop, so the retry continues until gathering succeeds or the owner turns gathering off.
 
 ## Extraction
 

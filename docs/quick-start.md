@@ -9,7 +9,7 @@
 5. Request the battery optimisation exemption.
 6. Enable the gathering toggle on the main screen and leave it enabled; the application retries until gathering resumes, and only you can turn the toggle off.
 
-The configured orchestrator supplies the HoneyGain e-mail address and password for each run. These values are not stored in `collector-settings.json`.
+The configured orchestrator supplies the HoneyGain e-mail address and password for each run. These values are stored in `orchestrator-settings.json`, not in `image-runtime-settings.json`.
 
 ## Build locally
 

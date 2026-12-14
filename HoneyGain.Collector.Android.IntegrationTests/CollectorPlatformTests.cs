@@ -7,6 +7,9 @@ using HoneyGain.ImageRuntime.Configuration;
 using HoneyGain.ImageRuntime.Runtime;
 using HoneyGain.ImageRuntime.Storage;
 
+using OrchestratorSettings = HoneyGain.Orchestrator.Client.Configuration.OrchestratorSettings;
+using OrchestratorSettingsStore = HoneyGain.Orchestrator.Client.Configuration.ISettingsStore;
+
 using NUnit.Framework;
 
 namespace HoneyGain.Collector.Android.IntegrationTests
@@ -41,11 +44,10 @@ namespace HoneyGain.Collector.Android.IntegrationTests
             try
             {
                 ISettingsStore store = CollectorPlatform.CreateSettingsStore(baseDirectory);
+                OrchestratorSettingsStore orchestratorStore = CollectorPlatform.CreateOrchestratorSettingsStore(baseDirectory);
                 ImageRuntimeSettings settings = new()
                 {
                     DeviceName = "Angetenar",
-                    OrchestratorUrl = "https://orchestrator.example.org/api",
-                    OrchestratorApiKey = "test-key",
                     IsAutoStartEnabled = true,
                     IsGatheringEnabled = true,
                     MaximumExtractedBytes = 8192,
@@ -54,13 +56,21 @@ namespace HoneyGain.Collector.Android.IntegrationTests
                     RetryIntervalMinutes = 4
                 };
 
+                OrchestratorSettings orchestratorSettings = new()
+                {
+                    DeviceName = "Angetenar",
+                    Url = "https://orchestrator.example.org/api",
+                    ApiKey = "test-key"
+                };
                 store.Save(settings);
+                orchestratorStore.Save(orchestratorSettings);
                 ImageRuntimeSettings loaded = store.Load();
+                OrchestratorSettings loadedOrchestratorSettings = orchestratorStore.Load();
 
                 Assert.Multiple(() =>
                 {
                     Assert.That(loaded.DeviceName, Is.EqualTo("Angetenar"));
-                    Assert.That(loaded.OrchestratorUrl, Is.EqualTo("https://orchestrator.example.org/api"));
+                    Assert.That(loadedOrchestratorSettings.Url, Is.EqualTo("https://orchestrator.example.org/api"));
                     Assert.That(loaded.IsAutoStartEnabled, Is.True);
                     Assert.That(loaded.IsGatheringEnabled, Is.True);
                     Assert.That(loaded.MaximumExtractedBytes, Is.EqualTo(8192));
@@ -69,6 +79,7 @@ namespace HoneyGain.Collector.Android.IntegrationTests
                     Assert.That(loaded.RetryIntervalMinutes, Is.EqualTo(4));
                     Assert.That(loaded.EmailAddress, Is.Null.Or.Empty);
                     Assert.That(loaded.Password, Is.Null.Or.Empty);
+                    Assert.That(loadedOrchestratorSettings.ApiKey, Is.EqualTo("test-key"));
                 });
             }
             finally

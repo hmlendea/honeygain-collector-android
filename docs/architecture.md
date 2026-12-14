@@ -24,7 +24,7 @@ BackgroundImageRunner -> ImageRunner -> RegistryClient
 
 ## Composition
 
-`AndroidCollectorRuntime` creates the HTTP client, `OrchestratorClient`, `RegistryClient`, `ImageExtractor`, `ProotRuntimeExecutor`, `ImageRunner`, and `BackgroundImageRunner`, all from `HoneyGain.ImageRuntime`. The service owns the runtime until cancellation or an unrecoverable exception, and re-creates it while the owner's gathering intent remains enabled.
+`AndroidCollectorRuntime` creates the HTTP client, `OrchestratorClient`, `RegistryClient`, `ImageExtractor`, `ProotRuntimeExecutor`, `ImageRunner`, and `BackgroundImageRunner`. The orchestrator client comes from `HoneyGain.Orchestrator.Client`; the image runtime services come from `HoneyGain.ImageRuntime`. The service owns the runtime until cancellation or an unrecoverable exception, and re-creates it while the owner's gathering intent remains enabled.
 
 ## Ownership
 
@@ -35,4 +35,4 @@ BackgroundImageRunner -> ImageRunner -> RegistryClient
 
 ## Extension points
 
-Implement the package ports (`IAccountSource`, `IRegistryClient`, `IImageExtractor`, `IRuntimeExecutor`, `IProcessLauncher`) and supply them at the composition root. Preserve the contracts in [invariants](./invariants.md). Package-internal behaviour is tested by the package's own suites, so verify Android integration on a device.
+Implement the package ports (`IRegistryClient`, `IImageExtractor`, `IRuntimeExecutor`, `IProcessLauncher`) and supply them at the composition root. Preserve the contracts in [invariants](./invariants.md). Package-internal behaviour is tested by the package's own suites, so verify Android integration on a device.

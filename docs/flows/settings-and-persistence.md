@@ -1,6 +1,6 @@
 # Settings and persistence
 
-1. `CollectorPlatform.CreateSettingsStore` creates a `JsonSettingsStore` from `HoneyGain.ImageRuntime` rooted in Android private files.
+1. `CollectorPlatform.CreateSettingsStore` creates a `JsonSettingsStore` from `HoneyGain.ImageRuntime` rooted in Android private files. `CollectorPlatform.CreateOrchestratorSettingsStore` creates the matching `JsonSettingsStore` from `HoneyGain.Orchestrator.Client` in the same directory.
 2. `Load` copies defaults and merges a readable JSON document.
 3. `SettingsActivity` maps input controls to `ImageRuntimeSettings`.
 4. `Validate` rejects incomplete identity, endpoint, API key, and unsafe numeric values.

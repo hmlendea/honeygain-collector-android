@@ -10,6 +10,9 @@ using Java.IO;
 
 using HoneyGain.ImageRuntime.Configuration;
 
+using OrchestratorSettings = HoneyGain.Orchestrator.Client.Configuration.OrchestratorSettings;
+using OrchestratorSettingsStore = HoneyGain.Orchestrator.Client.Configuration.ISettingsStore;
+
 namespace HoneyGain.Collector.Android.Platform
 {
     /// <summary>
@@ -73,6 +76,8 @@ namespace HoneyGain.Collector.Android.Platform
             string baseDirectory = GetBaseDirectory();
             ISettingsStore store = CollectorPlatform.CreateSettingsStore(baseDirectory);
             ImageRuntimeSettings settings = store.Load();
+            OrchestratorSettingsStore orchestratorStore = CollectorPlatform.CreateOrchestratorSettingsStore(baseDirectory);
+            OrchestratorSettings orchestratorSettings = orchestratorStore.Load();
 
             // Gathering runs only while the owner keeps it enabled; a failure never clears the
             // intent, so the retry loop below continues until the owner turns it off.
@@ -96,6 +101,8 @@ namespace HoneyGain.Collector.Android.Platform
             while (!cancellationToken.IsCancellationRequested)
             {
                 ImageRuntimeSettings settings = store.Load();
+                OrchestratorSettingsStore orchestratorStore = CollectorPlatform.CreateOrchestratorSettingsStore(baseDirectory);
+                OrchestratorSettings orchestratorSettings = orchestratorStore.Load();
 
                 if (!settings.IsGatheringEnabled)
                 {
@@ -105,6 +112,7 @@ namespace HoneyGain.Collector.Android.Platform
                 AndroidCollectorRuntime runtime = new(
                     baseDirectory,
                     settings,
+                    orchestratorSettings,
                     CollectorPlatform.CreateRuntimePlatform());
 
                 try

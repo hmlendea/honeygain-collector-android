@@ -8,6 +8,10 @@ using Android.Widget;
 using Java.IO;
 
 using HoneyGain.ImageRuntime.Configuration;
+
+using OrchestratorSettings = HoneyGain.Orchestrator.Client.Configuration.OrchestratorSettings;
+using OrchestratorSettingsStore = HoneyGain.Orchestrator.Client.Configuration.ISettingsStore;
+
 using HoneyGain.Collector.Android.Platform;
 
 namespace HoneyGain.Collector.Android
@@ -23,6 +27,7 @@ namespace HoneyGain.Collector.Android
     public sealed class SettingsActivity : Activity
     {
         private ISettingsStore? store;
+        private OrchestratorSettingsStore? orchestratorStore;
 
         private EditText? deviceNameInput;
         private EditText? orchestratorUrlInput;
@@ -38,6 +43,7 @@ namespace HoneyGain.Collector.Android
 
             SetContentView(Resource.Layout.activity_settings);
 
+            orchestratorStore = CollectorPlatform.CreateOrchestratorSettingsStore(GetBaseDirectory());
             store = CollectorPlatform.CreateSettingsStore(GetBaseDirectory());
 
             ResolveViews();
@@ -96,10 +102,11 @@ namespace HoneyGain.Collector.Android
             }
 
             ImageRuntimeSettings settings = store.Load();
+            OrchestratorSettings orchestratorSettings = orchestratorStore?.Load() ?? new OrchestratorSettings();
 
-            SetText(deviceNameInput, settings.DeviceName);
-            SetText(orchestratorUrlInput, settings.OrchestratorUrl);
-            SetText(orchestratorApiKeyInput, settings.OrchestratorApiKey);
+            SetText(deviceNameInput, orchestratorSettings.DeviceName);
+            SetText(orchestratorUrlInput, orchestratorSettings.Url);
+            SetText(orchestratorApiKeyInput, orchestratorSettings.ApiKey);
             SetText(retryIntervalInput, settings.RetryIntervalMinutes.ToString(CultureInfo.CurrentCulture));
 
             if (autoStartCheckBox is not null)
@@ -116,13 +123,15 @@ namespace HoneyGain.Collector.Android
             }
 
             ImageRuntimeSettings settings = store.Load();
+            OrchestratorSettings orchestratorSettings = orchestratorStore?.Load() ?? new OrchestratorSettings();
             string deviceName = GetTrimmedText(deviceNameInput);
             string orchestratorUrl = GetTrimmedText(orchestratorUrlInput);
             string orchestratorApiKey = GetText(orchestratorApiKeyInput);
 
             settings.DeviceName = deviceName;
-            settings.OrchestratorUrl = orchestratorUrl;
-            settings.OrchestratorApiKey = orchestratorApiKey;
+            orchestratorSettings.DeviceName = deviceName;
+            orchestratorSettings.Url = orchestratorUrl;
+            orchestratorSettings.ApiKey = orchestratorApiKey;
             settings.IsAutoStartEnabled = autoStartCheckBox is not null && autoStartCheckBox.Checked;
 
             string retryIntervalText = GetTrimmedText(retryIntervalInput);
@@ -135,6 +144,7 @@ namespace HoneyGain.Collector.Android
             try
             {
                 settings.Validate();
+                orchestratorSettings.Validate();
             }
             catch
             {
@@ -144,6 +154,7 @@ namespace HoneyGain.Collector.Android
             }
 
             store.Save(settings);
+            orchestratorStore?.Save(orchestratorSettings);
 
             ShowMessage(GetString(Resource.String.settings_saved));
             Finish();
