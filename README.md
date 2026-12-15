@@ -51,7 +51,7 @@ Images are stored per digest, so a run whose digest matches the extracted image 
 - **Architecture matching** — `arm64-v8a`, `armeabi-v7a`, and `x86_64` devices select the matching `linux/arm64`, `linux/arm`, or `linux/amd64` manifest.
 - **Bounded extraction** — the total extracted size, the entry count, and the compression ratio are capped, and every entry is verified to remain inside the runtime root.
 - **Symbolic link handling** — absolute targets are retained so they resolve inside the guest file system, while relative targets are validated against the runtime root.
-- **Settings page** — the device name, the orchestrator URL, and the orchestrator API key are edited in the application.
+- **Settings page** — the device name, the orchestrator URL, the orchestrator API key, and every server-assigned collecting setting (retry interval, collecting network, minimum battery level, roaming, and blocked Wi-Fi networks) are edited in the application; saving applies them locally and on the orchestrator.
 - **Mandatory device name** — the user enters the name under which the account registers the device; nothing is detected or invented.
 - **Donate button** — opens the funding page of the author, with the same appearance as the reference projects.
 - **Dark theme** — follows the device system theme with dedicated dark colours and system-bar contrast.
@@ -212,7 +212,7 @@ dotnet build HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj -f n
 |---------|------|---------|
 | `HoneyGain.Collector.Android` | Android application (`net10.0-android`) | Android UI, foreground service, ImageRuntime and Orchestrator.Client integration, battery exemption, and native proot libraries. |
 | `HoneyGain.ImageRuntime` | NuGet package (`2.0.0`) | Shared registry, extraction, persistence, runtime, logging, and retry orchestration. |
-| `HoneyGain.Orchestrator.Client` | NuGet package (`1.0.0`) | Typed account assignment client for the HoneyGain orchestrator. |
+| `HoneyGain.Orchestrator.Client` | NuGet package (`1.1.0`) | Typed account assignment and collecting-settings client for the HoneyGain orchestrator. |
 | `HoneyGain.Collector.Android.UnitTests` | NUnit unit tests (`net10.0`) | Fast, deterministic tests for platform-independent collector contracts and state. |
 
 ## 🏗️ Architecture

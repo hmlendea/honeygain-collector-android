@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 
 using Android.App;
 using Android.OS;
@@ -8,6 +12,10 @@ using Android.Widget;
 using Java.IO;
 
 using HoneyGain.ImageRuntime.Configuration;
+
+using HoneyGain.Orchestrator.Client.Service;
+
+using NuciWeb.HTTP;
 
 using OrchestratorSettings = HoneyGain.Orchestrator.Client.Configuration.OrchestratorSettings;
 using OrchestratorSettingsStore = HoneyGain.Orchestrator.Client.Configuration.ISettingsStore;
@@ -33,6 +41,10 @@ namespace HoneyGain.Collector.Android
         private EditText? orchestratorUrlInput;
         private EditText? orchestratorApiKeyInput;
         private EditText? retryIntervalInput;
+        private Spinner? collectingNetworkSpinner;
+        private EditText? batteryLevelLimitInput;
+        private CheckBox? roamingCheckBox;
+        private EditText? wifiSsidBlacklistInput;
         private CheckBox? autoStartCheckBox;
         private ScrollView? settingsScroll;
 
@@ -80,7 +92,13 @@ namespace HoneyGain.Collector.Android
             orchestratorUrlInput = FindViewById<EditText>(Resource.Id.orchestratorUrlInput);
             orchestratorApiKeyInput = FindViewById<EditText>(Resource.Id.orchestratorApiKeyInput);
             retryIntervalInput = FindViewById<EditText>(Resource.Id.retryIntervalInput);
+            collectingNetworkSpinner = FindViewById<Spinner>(Resource.Id.collectingNetworkSpinner);
+            batteryLevelLimitInput = FindViewById<EditText>(Resource.Id.batteryLevelLimitInput);
+            roamingCheckBox = FindViewById<CheckBox>(Resource.Id.roamingCheckBox);
+            wifiSsidBlacklistInput = FindViewById<EditText>(Resource.Id.wifiSsidBlacklistInput);
             autoStartCheckBox = FindViewById<CheckBox>(Resource.Id.autoStartCheckBox);
+
+            BindCollectingNetworkSpinner();
             settingsScroll = FindViewById<ScrollView>(Resource.Id.settingsScroll);
         }
 
@@ -113,9 +131,78 @@ namespace HoneyGain.Collector.Android
             {
                 autoStartCheckBox.Checked = settings.IsAutoStartEnabled;
             }
+
+            _ = LoadDeviceSettingsAsync(orchestratorSettings, settings);
         }
 
-        private void SaveSettings()
+        private void BindCollectingNetworkSpinner()
+        {
+            if (collectingNetworkSpinner is null)
+            {
+                return;
+            }
+
+            string[] labels =
+            [
+                GetString(Resource.String.collecting_network_wifi),
+                GetString(Resource.String.collecting_network_mobile_data),
+                GetString(Resource.String.collecting_network_any)
+            ];
+
+            ArrayAdapter<string> adapter = new(this, global::Android.Resource.Layout.SimpleSpinnerItem, labels);
+            adapter.SetDropDownViewResource(global::Android.Resource.Layout.SimpleSpinnerDropDownItem);
+            collectingNetworkSpinner.Adapter = adapter;
+            collectingNetworkSpinner.SetSelection((int)CollectingNetwork.Any);
+        }
+
+        private async Task LoadDeviceSettingsAsync(
+            OrchestratorSettings orchestratorSettings,
+            ImageRuntimeSettings settings)
+        {
+            DeviceSettings deviceSettings = new()
+            {
+                RetryIntervalMinutes = settings.RetryIntervalMinutes
+            };
+
+            if (CollectorPlatform.HasOrchestratorCredentials(orchestratorSettings))
+            {
+                try
+                {
+                    using HttpClient httpClient = HttpClientCreator.Create();
+                    OrchestratorClient client = new(httpClient);
+                    deviceSettings = await client
+                        .GetDeviceSettingsAsync(orchestratorSettings, CancellationToken.None)
+                        .ConfigureAwait(false);
+                }
+                catch (Exception)
+                {
+                    RunOnUiThread(() => ShowMessage(GetString(Resource.String.settings_loading_server_failed)));
+                }
+            }
+
+            DeviceSettings loadedSettings = deviceSettings;
+            RunOnUiThread(() => ApplyDeviceSettings(loadedSettings));
+        }
+
+        private void ApplyDeviceSettings(DeviceSettings deviceSettings)
+        {
+            SetText(retryIntervalInput, deviceSettings.RetryIntervalMinutes.ToString(CultureInfo.CurrentCulture));
+            SetText(batteryLevelLimitInput, deviceSettings.BatteryLevelLimit.ToString(CultureInfo.CurrentCulture));
+
+            if (collectingNetworkSpinner is not null)
+            {
+                collectingNetworkSpinner.SetSelection((int)deviceSettings.CollectingNetwork);
+            }
+
+            if (roamingCheckBox is not null)
+            {
+                roamingCheckBox.Checked = deviceSettings.IsCollectingOnMobileDataWhileRoamingAllowed;
+            }
+
+            SetText(wifiSsidBlacklistInput, string.Join(System.Environment.NewLine, deviceSettings.WifiSsidBlacklist));
+        }
+
+        private async void SaveSettings()
         {
             if (store is null)
             {
@@ -135,20 +222,46 @@ namespace HoneyGain.Collector.Android
             settings.IsAutoStartEnabled = autoStartCheckBox is not null && autoStartCheckBox.Checked;
 
             string retryIntervalText = GetTrimmedText(retryIntervalInput);
+            string batteryLevelText = GetTrimmedText(batteryLevelLimitInput);
 
-            if (int.TryParse(retryIntervalText, CultureInfo.CurrentCulture, out int retryInterval))
+            if (!int.TryParse(retryIntervalText, CultureInfo.CurrentCulture, out int retryInterval) ||
+                !int.TryParse(batteryLevelText, CultureInfo.CurrentCulture, out int batteryLevelLimit))
             {
-                settings.RetryIntervalMinutes = retryInterval;
+                ShowMessage(GetString(Resource.String.settings_invalid));
+
+                return;
             }
+
+            settings.RetryIntervalMinutes = retryInterval;
+
+            DeviceSettingsRequest deviceSettingsRequest = new()
+            {
+                RetryIntervalMinutes = retryInterval,
+                CollectingNetwork = GetCollectingNetwork(),
+                BatteryLevelLimit = batteryLevelLimit,
+                IsCollectingOnMobileDataWhileRoamingAllowed = roamingCheckBox is not null && roamingCheckBox.Checked,
+                WifiSsidBlacklist = ParseWifiSsidBlacklist(GetText(wifiSsidBlacklistInput))
+            };
+
+            DeviceSettings deviceSettings = new()
+            {
+                RetryIntervalMinutes = retryInterval,
+                CollectingNetwork = deviceSettingsRequest.CollectingNetwork.Value,
+                BatteryLevelLimit = batteryLevelLimit,
+                IsCollectingOnMobileDataWhileRoamingAllowed = deviceSettingsRequest.IsCollectingOnMobileDataWhileRoamingAllowed.Value,
+                WifiSsidBlacklist = deviceSettingsRequest.WifiSsidBlacklist
+            };
 
             try
             {
                 settings.Validate();
                 orchestratorSettings.Validate();
+                deviceSettings.Validate();
+                deviceSettingsRequest.Validate();
             }
             catch
             {
-                ShowMessage(GetString(Resource.String.settings_invalid));
+                ShowMessage(GetString(Resource.String.settings_network_invalid));
 
                 return;
             }
@@ -156,8 +269,80 @@ namespace HoneyGain.Collector.Android
             store.Save(settings);
             orchestratorStore?.Save(orchestratorSettings);
 
-            ShowMessage(GetString(Resource.String.settings_saved));
-            Finish();
+            bool savedOnServer = await SaveDeviceSettingsOnServerAsync(
+                orchestratorSettings,
+                deviceSettingsRequest).ConfigureAwait(false);
+
+            ShowMessage(GetString(
+                savedOnServer
+                    ? Resource.String.settings_saved
+                    : Resource.String.settings_saved_server_failed));
+
+            if (savedOnServer)
+            {
+                Finish();
+            }
+        }
+
+        private CollectingNetwork GetCollectingNetwork()
+        {
+            if (collectingNetworkSpinner is null)
+            {
+                return CollectingNetwork.Any;
+            }
+
+            int selected = collectingNetworkSpinner.SelectedItemPosition;
+
+            if (selected < 0 || selected > (int)CollectingNetwork.Any)
+            {
+                return CollectingNetwork.Any;
+            }
+
+            return (CollectingNetwork)selected;
+        }
+
+        private static List<string> ParseWifiSsidBlacklist(string text)
+        {
+            List<string> ssids = [];
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return ssids;
+            }
+
+            string[] lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (string line in lines)
+            {
+                string ssid = line.Trim();
+
+                if (ssid.Length > 0 && !ssids.Contains(ssid))
+                {
+                    ssids.Add(ssid);
+                }
+            }
+
+            return ssids;
+        }
+
+        private static async Task<bool> SaveDeviceSettingsOnServerAsync(
+            OrchestratorSettings orchestratorSettings,
+            DeviceSettingsRequest deviceSettingsRequest)
+        {
+            try
+            {
+                using HttpClient httpClient = HttpClientCreator.Create();
+                OrchestratorClient client = new(httpClient);
+                await client
+                    .SetDeviceSettingsAsync(orchestratorSettings, deviceSettingsRequest, CancellationToken.None)
+                    .ConfigureAwait(false);
+
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         private string GetBaseDirectory()
