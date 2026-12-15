@@ -29,6 +29,18 @@
 | `url` | empty | Account-assignment API base URL. |
 | `apiKey` | empty | Bearer credential for account assignment. |
 
+## Server-assigned collecting settings
+
+These values are stored on the orchestrator for the device and are retrieved with `GetDeviceSettingsAsync`. The Settings screen edits every value; saving persists `retryIntervalMinutes` locally, applies the settings to the running instance, and assigns them on the orchestrator with `SetDeviceSettingsAsync`.
+
+| Key | Default | Purpose |
+|---|---|---|
+| `retryIntervalMinutes` | `10` | Delay after failure or process exit; also persisted locally. |
+| `collectingNetwork` | `Any` | Permitted network: `Wifi`, `MobileData`, or `Any`. |
+| `batteryLevelLimit` | `50` | Minimum battery level percentage (1-100) required to collect. |
+| `allowCollectingOnMobileDataWhileRoaming` | `false` | Whether mobile data may be used while roaming. |
+| `wifiSsidBlacklist` | empty | Wi-Fi SSIDs over which collecting is not permitted. |
+
 ## Validation
 
-`ImageRuntimeSettings.Validate` requires a device name, positive extraction limits, positive log-line and retry values, and valid registry/image values. `OrchestratorSettings.Validate` requires a device name, an HTTPS URL, and an API key. The foreground service refuses to start when the required orchestrator credentials are absent.
+`ImageRuntimeSettings.Validate` requires a device name, positive extraction limits, positive log-line and retry values, and valid registry/image values. `OrchestratorSettings.Validate` requires a device name, an HTTPS URL, and an API key. `DeviceSettings.Validate` requires a positive retry interval, a battery limit between 1 and 100, and no blank blacklist entries. The foreground service refuses to start when the required orchestrator credentials are absent.

@@ -122,7 +122,9 @@ namespace HoneyGain.Collector.Android.Platform
             IImageRunner credentialRunner = new CredentialApplyingImageRunner(
                 runner,
                 new OrchestratorClient(httpClient, logger),
-                orchestratorSettings);
+                orchestratorSettings,
+                new AndroidCollectingConditionsSource(Application.Context),
+                deviceSettings => settings.RetryIntervalMinutes = deviceSettings.RetryIntervalMinutes);
             BackgroundImageRunner background = new(
                 credentialRunner,
                 log,

@@ -73,6 +73,58 @@
       android:hint="@string/retry_interval_hint"
       android:inputType="number" />
 
+    <TextView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:paddingTop="16dp"
+      android:text="@string/collecting_network_label"
+      android:textStyle="bold" />
+
+    <Spinner
+      android:id="@+id/collectingNetworkSpinner"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content" />
+
+    <TextView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:paddingTop="16dp"
+      android:text="@string/battery_level_limit_label"
+      android:textStyle="bold" />
+
+    <EditText
+      android:id="@+id/batteryLevelLimitInput"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:autofillHints=""
+      android:hint="@string/battery_level_limit_hint"
+      android:inputType="number" />
+
+    <CheckBox
+      android:id="@+id/roamingCheckBox"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="16dp"
+      android:text="@string/roaming_label" />
+
+    <TextView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:paddingTop="16dp"
+      android:text="@string/wifi_blacklist_label"
+      android:textStyle="bold" />
+
+    <EditText
+      android:id="@+id/wifiSsidBlacklistInput"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:autofillHints=""
+      android:gravity="top"
+      android:hint="@string/wifi_blacklist_hint"
+      android:inputType="textMultiLine|textNoSuggestions"
+      android:minLines="3"
+      android:textIsSelectable="true" />
+
     <CheckBox
       android:id="@+id/autoStartCheckBox"
       android:layout_width="match_parent"

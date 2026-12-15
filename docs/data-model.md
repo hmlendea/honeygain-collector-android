@@ -2,7 +2,7 @@
 
 ## Settings
 
-`OrchestratorSettings` from `HoneyGain.Orchestrator.Client` holds the persisted orchestrator endpoint, device name, and API key. `ImageRuntimeSettings` from `HoneyGain.ImageRuntime` holds the image configuration and runtime account credentials. `JsonSettingsStore` uses camelCase JSON and case-insensitive reads. `isGatheringEnabled` is the owner's gathering intent: the main-screen toggle is its only writer, and the service reads it to decide whether to keep retrying.`
+`OrchestratorSettings` from `HoneyGain.Orchestrator.Client` holds the persisted orchestrator endpoint, device name, and API key. `DeviceSettings` from the same package holds the server-assigned collecting settings (`retryIntervalMinutes`, `collectingNetwork`, `batteryLevelLimit`, `allowCollectingOnMobileDataWhileRoaming`, `wifiSsidBlacklist`); they are not persisted locally apart from `retryIntervalMinutes`. `ImageRuntimeSettings` from `HoneyGain.ImageRuntime` holds the image configuration and runtime account credentials. `JsonSettingsStore` uses camelCase JSON and case-insensitive reads. `isGatheringEnabled` is the owner's gathering intent: the main-screen toggle is its only writer, and the service reads it to decide whether to keep retrying.`
 
 ## Image state
 
