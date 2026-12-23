@@ -99,6 +99,7 @@ dotnet build HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj -f n
 - Revise relevant docs for changes.
 - Follow the documentation style guide.
 - Preview changes locally if possible.
+- NuGet dependencies are checked weekly by [Dependabot](https://github.com/hmlendea/honeygain-collector-android/blob/master/.github/dependabot.yml); review its pull requests and update the dependency documentation when package changes affect project behaviour or structure.
 - When updating dependencies (e.g., NuGet packages) or modifying code that affects project structure, update relevant documentation files (README.md, SECURITY.md, ARCHITECTURE.md, docs/, or any other project-specific documentation files) to reflect the changes.
 
 ## 📜 Code of Conduct

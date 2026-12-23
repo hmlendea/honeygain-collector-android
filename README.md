@@ -205,6 +205,7 @@ dotnet build HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj -f n
 | [.NET](https://github.com/hmlendea/honeygain-collector-android/blob/master/.github/workflows/dotnet.yml) | Continuous integration | Restores, builds, and tests the Android solution on every push and pull request to `master`. |
 | [GitHub Release](https://github.com/hmlendea/honeygain-collector-android/blob/master/.github/workflows/github-release.yml) | Release delivery | Builds the release artefacts through the shared release script and publishes the APK as a release asset when a release is published. |
 | [Security](https://github.com/hmlendea/honeygain-collector-android/blob/master/.github/workflows/security.yml) | Security scanning | Checks for vulnerable packages and runs CodeQL analysis on pushes, pull requests, and a weekly schedule. |
+| [Dependabot configuration](https://github.com/hmlendea/honeygain-collector-android/blob/master/.github/dependabot.yml) | NuGet dependency updates | Checks the repository's .NET project manifests weekly and groups test dependencies into pull requests. |
 
 ## 🗂️ Project Structure
 
