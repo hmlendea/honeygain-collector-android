@@ -48,7 +48,7 @@ jobs:
         echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
     - name: Build the release APK
-      run: dotnet publish HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj -c Release -f net10.0-android --no-restore
+      run: dotnet publish HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj -c Release -f net10.0-android
 
     - name: Name the release APK
       run: mv HoneyGain.Collector.Android/bin/Release/net10.0-android/publish/*-Signed.apk "HoneyGain.Collector.Android_v${{ steps.version.outputs.version }}.apk"
