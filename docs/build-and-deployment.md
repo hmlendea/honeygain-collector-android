@@ -20,6 +20,8 @@ The project publishes an APK, embeds assemblies, disables the Android assembly s
 
 `.github/workflows/github-release.yml` publishes a signed release APK when a GitHub release is published. It derives the version from the release tag and attaches the renamed APK to that release.
 
+`.github/dependabot.yml` checks the NuGet manifests in the repository weekly and groups test dependencies into pull requests, using the `deps:` commit prefix.
+
 ## Runtime deployment
 
 Install the release APK on an Android 10 or newer device, configure the orchestrator settings, grant notifications where required, request battery optimisation exemption, and enable the collector. Application data is private to the package and is cleared by Android application-data deletion or uninstall.

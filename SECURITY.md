@@ -60,7 +60,7 @@ This repository runs automated security scans on every push and pull request to 
 - **Dependency vulnerabilities** Reports packages that have known vulnerabilities, including transitive dependencies.
 - **Static code analysis** Runs CodeQL analysis over the C# source and uploads the results to code scanning.
 
-Results are published to the [Security](https://github.com/hmlendea/honeygain-collector-android/security) tab and the [Actions](https://github.com/hmlendea/honeygain-collector-android/actions/workflows/security.yml) workflow page.
+Results are published to the [Security](https://github.com/hmlendea/honeygain-collector-android/security) tab and the [Actions](https://github.com/hmlendea/honeygain-collector-android/actions/workflows/security.yml) workflow page. [Dependabot](https://github.com/hmlendea/honeygain-collector-android/blob/master/.github/dependabot.yml) also checks NuGet manifests weekly and opens pull requests for dependency updates.
 
 ## 🧾 Safe Harbour
 
