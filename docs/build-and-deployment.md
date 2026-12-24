@@ -10,7 +10,7 @@ dotnet build HoneyGain.Collector.Android.slnx
 dotnet publish HoneyGain.Collector.Android/HoneyGain.Collector.Android.csproj -c Release -f net10.0-android
 ```
 
-The project publishes an APK, embeds assemblies, disables the Android assembly store, and packages native proot libraries for `arm64-v8a`.
+The project embeds assemblies, disables the Android assembly store, and packages native proot libraries for `arm64-v8a` and `armeabi-v7a`. The release workflow publishes a separate APK for each ARM ABI so devices without 64-bit support can install the 32-bit variant.
 
 ## Continuous integration
 

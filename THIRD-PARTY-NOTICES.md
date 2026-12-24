@@ -3,13 +3,14 @@
 This application executes the extracted HoneyGain image on devices without
 superuser access through **proot**, a user-space implementation of `chroot`.
 The following third-party components are bundled as native libraries of the
-application, under `HoneyGain.Collector.Android/Platforms/proot/arm64-v8a`.
+application, under `HoneyGain.Collector.Android/Platforms/proot` for both
+`arm64-v8a` and `armeabi-v7a`.
 
 | Component | Version | Licence | Source |
 |-----------|---------|---------|--------|
-| proot (Termux build) | 5.1.107.104 | GPL-2.0-or-later | https://github.com/termux/proot |
-| proot loader (Termux build) | 5.1.107.104 | GPL-2.0-or-later | https://github.com/termux/proot |
-| talloc | 2.5.0 | LGPL-3.0-or-later | https://talloc.samba.org/ |
+| proot (Termux build) | 5.1.107.104 (arm64), 5.1.107.105 (ARMv7) | GPL-2.0-or-later | https://github.com/termux/proot |
+| proot loader (Termux build) | 5.1.107.104 (arm64), 5.1.107.105 (ARMv7) | GPL-2.0-or-later | https://github.com/termux/proot |
+| talloc | 2.5.0 (arm64), 2.6.0 (ARMv7) | LGPL-3.0-or-later | https://talloc.samba.org/ |
 | libandroid-shmem | 0.7 | Apache-2.0 | https://github.com/termux/libandroid-shmem |
 
 ## Bundled files
