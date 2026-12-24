@@ -34,6 +34,10 @@
     <AndroidNativeLibrary Include="Platforms\proot\arm64-v8a\libprootloader.so" Abi="arm64-v8a" />
     <AndroidNativeLibrary Include="Platforms\proot\arm64-v8a\libtalloc.so" Abi="arm64-v8a" />
     <AndroidNativeLibrary Include="Platforms\proot\arm64-v8a\libandroid-shmem.so" Abi="arm64-v8a" />
+    <AndroidNativeLibrary Include="Platforms\proot\armeabi-v7a\libproot.so" Abi="armeabi-v7a" />
+    <AndroidNativeLibrary Include="Platforms\proot\armeabi-v7a\libprootloader.so" Abi="armeabi-v7a" />
+    <AndroidNativeLibrary Include="Platforms\proot\armeabi-v7a\libtalloc.so" Abi="armeabi-v7a" />
+    <AndroidNativeLibrary Include="Platforms\proot\armeabi-v7a\libandroid-shmem.so" Abi="armeabi-v7a" />
   </ItemGroup>
 
 </Project>
