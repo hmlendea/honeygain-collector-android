@@ -42,6 +42,7 @@ namespace HoneyGain.Collector.Android.Platform
         private readonly HttpClient httpClient;
         private readonly ILogger logger;
         private readonly string baseDirectory;
+        private readonly ISettingsStore settingsStore;
         private readonly CollectorRunCoordinator coordinator = new();
 
         /// <summary>
@@ -76,6 +77,7 @@ namespace HoneyGain.Collector.Android.Platform
             this.orchestratorSettings = orchestratorSettings;
             this.platform = platform;
             this.baseDirectory = baseDirectory;
+            settingsStore = CollectorPlatform.CreateSettingsStore(baseDirectory);
 
             paths = new ImageRuntimePaths(baseDirectory);
 
@@ -129,10 +131,28 @@ namespace HoneyGain.Collector.Android.Platform
                 credentialRunner,
                 log,
                 TimeSpan.FromMinutes(settings.RetryIntervalMinutes));
+            DeviceSettingsSyncRunner synchronisedBackground = new(
+                background,
+                new OrchestratorClient(httpClient, logger),
+                orchestratorSettings,
+                ApplyServerDeviceSettings,
+                exception => log.WriteError(
+                    ImageRuntimeOperation.ImageRuntime,
+                    OperationStatus.Failure,
+                    "Synchronising device settings with the orchestrator failed.",
+                    exception));
 
             return coordinator.RunExclusiveAsync(
-                token => background.RunContinuouslyAsync(settings, token),
+                token => synchronisedBackground.RunContinuouslyAsync(settings, token),
                 cancellationToken);
+        }
+
+        private void ApplyServerDeviceSettings(DeviceSettings deviceSettings)
+        {
+            settings.RetryIntervalMinutes = deviceSettings.RetryIntervalMinutes;
+            ImageRuntimeSettings persistedSettings = settingsStore.Load();
+            persistedSettings.RetryIntervalMinutes = deviceSettings.RetryIntervalMinutes;
+            settingsStore.Save(persistedSettings);
         }
 
         /// <summary>

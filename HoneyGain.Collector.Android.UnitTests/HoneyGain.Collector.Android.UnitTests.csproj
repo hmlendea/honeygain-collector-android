@@ -31,6 +31,7 @@
     <Compile Include="../HoneyGain.Collector.Android/Platform/CollectingConditionsEvaluator.cs" Link="Production/CollectingConditionsEvaluator.cs" />
     <Compile Include="../HoneyGain.Collector.Android/Platform/CollectingConditions.cs" Link="Production/CollectingConditions.cs" />
     <Compile Include="../HoneyGain.Collector.Android/Platform/CredentialApplyingImageRunner.cs" Link="Production/CredentialApplyingImageRunner.cs" />
+    <Compile Include="../HoneyGain.Collector.Android/Platform/DeviceSettingsSyncRunner.cs" Link="Production/DeviceSettingsSyncRunner.cs" />
     <Compile Include="../HoneyGain.Collector.Android/Platform/CollectorLogEntry.cs" Link="Production/CollectorLogEntry.cs" />
     <Compile Include="../HoneyGain.Collector.Android/Platform/CollectorLogReader.cs" Link="Production/CollectorLogReader.cs" />
     <Compile Include="../HoneyGain.Collector.Android/Platform/CollectorPlatform.cs" Link="Production/CollectorPlatform.cs" />
