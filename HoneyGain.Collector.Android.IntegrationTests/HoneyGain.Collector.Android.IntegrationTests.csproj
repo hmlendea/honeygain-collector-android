@@ -16,7 +16,7 @@
     <PackageReference Include="HoneyGain.Orchestrator.Client" Version="1.1.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="NuciLog" Version="1.2.7" />
-    <PackageReference Include="NUnit" Version="5.0.0" />
+    <PackageReference Include="NUnit" Version="5.1.0" />
     <PackageReference Include="NUnit.Analyzers" Version="4.16.0">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
